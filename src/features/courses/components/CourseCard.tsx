@@ -237,10 +237,9 @@ function CourseCard({ course, index = 0, thumbnailSrc }: CourseCardProps) {
       ========================================== */}
       <div
         className="
-          relative h-36
+          relative aspect-video
           shrink-0 overflow-hidden
           bg-[#0A1434]
-          sm:h-40
         "
       >
         {imageSrc ? (
