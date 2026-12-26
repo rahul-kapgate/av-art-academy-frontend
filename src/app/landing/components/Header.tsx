@@ -6,6 +6,7 @@ import AuthButton from "@/src/features/auth/components/AuthButton";
 
 const navLinks = [
   { label: "Courses", href: "/courses" },
+  { label: "My Courses", href: "/my-courses" },
   { label: "About", href: "/about" },
   { label: "Contact Us", href: "/contact" },
   { label: "Reviews", href: "/#reviews" },
@@ -93,7 +94,7 @@ function Header() {
           aria-label="Main navigation"
           className="
             hidden items-center
-            gap-5 lg:flex xl:gap-8
+            gap-3 lg:flex xl:gap-5
           "
         >
           {navLinks.map((link) => (
