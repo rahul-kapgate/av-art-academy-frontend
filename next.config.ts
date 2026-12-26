@@ -10,13 +10,19 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
 
   async rewrites() {
-    return [
-      {
-        source: "/api/v1/auth/:path*",
-
-        destination: `${API_BASE_URL.replace(/\/$/, "")}/api/v1/auth/:path*`,
-      },
+    const api = API_BASE_URL.replace(/\/+$/, "");
+    const paths = [
+      "/api/v1/auth/:path*",
+      "/api/v1/me/enrollments",
+      "/api/v1/me/enrollments/:courseId",
+      "/api/v1/courses/:courseId/enroll",
+      "/api/v1/courses/:courseId/coupon/validate",
+      "/api/v1/courses/:courseId/checkout",
+      "/api/v1/checkout/verify",
+      "/api/v1/checkout/:orderId",
+      "/api/v1/checkout/:orderId/reconcile",
     ];
+    return paths.map((path) => ({ source: path, destination: `${api}${path}` }));
   },
 
   partialPrefetching: true,

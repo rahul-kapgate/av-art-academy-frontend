@@ -374,7 +374,7 @@ function CourseInfoCard({ course }: { course: CourseDetails }) {
 
         {/* Authentication / Enrollment */}
         <div className="mt-5">
-          <CourseEnrollmentAction isFree={isFree} />
+          <CourseEnrollmentAction courseId={course.id} slug={course.slug} isFree={isFree} />
         </div>
 
         <p className="mt-3 text-center text-xs leading-5 text-slate-400">

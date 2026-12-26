@@ -43,9 +43,7 @@ function BrandSignature() {
         >
           <p className="text-slate-600">Built with passion.</p>
 
-          <p className="text-slate-500">Built in Bengaluru.</p>
-
-          <p className="text-cyan-400">Made for India.</p>
+          <p className="text-cyan-400">Made in India.</p>
         </div>
 
         {/* Brand Credit */}
