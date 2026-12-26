@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import { ApiError, getApiErrorMessage } from "@/src/lib/api/apiError";
@@ -46,6 +47,45 @@ function Summary({ course, quote, locked }: { course: CourseDetails; quote?: Pri
     </dl>
     {!locked && <p className="text-xs text-slate-400">The final price is confirmed by the server before payment.</p>}
   </aside>;
+}
+
+function CheckoutSuccess() {
+  const router = useRouter();
+  const [seconds, setSeconds] = useState(5);
+
+  useEffect(() => {
+    const deadline = Date.now() + 5000;
+    const countdown = window.setInterval(() => {
+      setSeconds(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    }, 1000);
+    const redirect = window.setTimeout(() => {
+      window.clearInterval(countdown);
+      setSeconds(0);
+      router.replace("/my-courses");
+    }, 5000);
+
+    return () => {
+      window.clearInterval(countdown);
+      window.clearTimeout(redirect);
+    };
+  }, [router]);
+
+  return <div className={`${panelClass} space-y-5`}>
+    <Message type="success">Your course access is active.</Message>
+    <div className="space-y-3">
+      <h2 className="text-lg font-semibold sm:text-xl">You&apos;re enrolled!</h2>
+      <p role="status" className="text-sm text-slate-300">
+        {seconds > 0 ? <>Redirecting to My Courses in <span className="font-semibold tabular-nums text-cyan-300">{seconds}</span> {seconds === 1 ? "second" : "seconds"}…</> : "Redirecting to My Courses…"}
+      </p>
+      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-white/10">
+        <div className="h-full rounded-full bg-cyan-400 transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${seconds / 5 * 100}%` }} />
+      </div>
+    </div>
+    <div className="flex flex-wrap gap-3">
+      <Link href="/my-courses" replace className={primaryButton}>Go to My Courses</Link>
+      <Link href="/contact" className={secondaryButton}>Contact support</Link>
+    </div>
+  </div>;
 }
 
 function CheckoutSession({ course }: { course: CourseDetails }) {
@@ -213,10 +253,7 @@ function CheckoutSession({ course }: { course: CourseDetails }) {
 
   // Only the backend can report active access; even a payment callback is not sufficient.
   const active = order ? order.accessStatus === "active" && order.status === "paid" : enrollment?.accessStatus === "active";
-  if (active) return <div className={`${panelClass} space-y-4`}>
-    <Message type="success">Your course access is active.</Message>
-    <AccountLinks />
-  </div>;
+  if (active) return <CheckoutSuccess />;
 
   if (order && (order.status === "paid" || order.status === "refunded" || order.status === "cancelled" ||
     order.accessStatus === "revoked" || order.accessStatus === "expired")) {
