@@ -81,7 +81,7 @@ export default function CourseInfoCard({ course }: { course: CourseDetails }) {
             <StatusBadge value={active ? "active" : enrollment.accessStatus === "active" ? "unavailable" : enrollment.accessStatus} />
           </div>
           <p className="mt-2 text-sm leading-6 text-slate-300">{active
-            ? "Your enrollment is active. Manage your course in My Courses."
+            ? "Your enrollment is active. Start learning whenever you are ready."
             : "Check your enrollment for payment or access details."}</p>
           {active && <dl className="mt-4 space-y-2 rounded-xl bg-[#080D1D]/60 p-3 text-sm">
             <div className="flex justify-between gap-3"><dt className="text-slate-400">Enrolled on</dt><dd className="text-right text-slate-100">{formatDate(enrollment.enrolledAt)}</dd></div>

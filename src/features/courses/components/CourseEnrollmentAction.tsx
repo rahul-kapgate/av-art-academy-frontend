@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import { getApiErrorMessage } from "@/src/lib/api/apiError";
 import { enrollmentApi } from "@/src/features/enrollment/api/enrollmentApi";
-import { checkoutHref, pendingPurchase } from "@/src/features/enrollment/utils/checkout";
+import { checkoutHref, learningHref, pendingPurchase } from "@/src/features/enrollment/utils/checkout";
 import { LoadingState, Message, primaryButton, secondaryButton } from "@/src/features/enrollment/components/EnrollmentUI";
 import { useCoursePageEnrollment } from "./CourseEnrollmentProvider";
 
@@ -60,8 +60,9 @@ export default function CourseEnrollmentAction({ courseId, slug, isFree }: Props
     if (pendingPurchase(enrollment)) {
       return <Link className={`${primaryButton} w-full`} href={checkoutHref(slug)}>Resume checkout →</Link>;
     }
-    return <Link className={`${primaryButton} w-full`} href="/my-courses">
-      {enrollment.accessStatus === "active" ? "Go to My Courses →" : "View Enrollment →"}
+    const active = enrollment.accessStatus === "active" && enrollment.course.status === "published";
+    return <Link className={`${primaryButton} w-full`} href={active ? learningHref(slug) : "/my-courses"}>
+      {active ? "Access Course →" : "View Enrollment →"}
     </Link>;
   }
 

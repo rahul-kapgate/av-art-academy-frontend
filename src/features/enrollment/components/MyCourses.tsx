@@ -8,7 +8,7 @@ import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import { getApiErrorMessage } from "@/src/lib/api/apiError";
 import { enrollmentApi } from "../api/enrollmentApi";
 import type { AccessStatus, Enrollment, EnrollmentPage } from "../types";
-import { checkoutHref, courseHref, formatDate, pendingPurchase } from "../utils/checkout";
+import { checkoutHref, learningHref, formatDate, pendingPurchase } from "../utils/checkout";
 import { LoadingState, Message, panelClass, primaryButton, secondaryButton, StatusBadge } from "./EnrollmentUI";
 
 export default function MyCourses() {
@@ -140,7 +140,7 @@ function EnrollmentCard({ enrollment }: { enrollment: Enrollment }) {
   const action = !published
     ? { href: "/contact", label: "Contact Support", primary: false }
     : active
-      ? { href: courseHref(course.slug), label: "Access Course", primary: true }
+      ? { href: learningHref(course.slug), label: "Access Course", primary: true }
       : canResumeCheckout
         ? { href: checkoutHref(course.slug), label: "Complete Enrollment", primary: true }
         : { href: "/contact", label: "Contact Support", primary: false };
