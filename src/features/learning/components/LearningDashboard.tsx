@@ -10,6 +10,7 @@ import { LoadingState, Message, primaryButton, secondaryButton, StatusBadge } fr
 import { learningApi } from "../api/learningApi";
 import type { LearningCourse } from "../types";
 import ResourcesSection from "./ResourcesSection";
+import MockTestsSection from "../mock-tests/MockTestsSection";
 
 const icons = {
   resources: FolderOpen, "mock-tests": ClipboardList, "pyq-tests": FileQuestion,
@@ -83,6 +84,7 @@ function EnrolledDashboard({ slug, moduleSlug }: { slug: string; moduleSlug?: st
         <div className="min-w-0">
           {!selected ? <div className="rounded-2xl border border-white/10 bg-[#10192f] p-6"><h2 className="font-semibold">{moduleSlug ? "Module not available" : "No modules available yet"}</h2><p className="mt-2 text-sm text-slate-400">Only modules enabled for this course can be accessed.</p></div>
             : selected.slug === "resources" ? <ResourcesSection key={data.course.id} courseId={data.course.id} />
+            : selected.slug === "mock-tests" ? <MockTestsSection key={data.course.id} courseId={data.course.id} />
             : <div className="rounded-2xl border border-white/10 bg-[#10192f] p-6"><h2 className="text-xl font-bold">{selected.name}</h2><p className="mt-2 text-sm text-slate-400">Coming soon.</p></div>}
         </div>
       </div>
