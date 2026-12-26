@@ -4,23 +4,23 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, History } from "lucide-react";
 import { getApiErrorMessage } from "@/src/lib/api/apiError";
 import { LoadingState, Message, panelClass, secondaryButton } from "@/src/features/enrollment/components/EnrollmentUI";
-import { mockTestApi, type Attempt, type AttemptHistory } from "./api";
-import { accuracy, attemptDate, elapsedLabel } from "./resultStats";
+import { getTestApi, type TestKind, type Attempt, type AttemptHistory } from "./api";
+import { accuracy, attemptDate, elapsedLabel, maxScore } from "./resultStats";
 
-export default function AttemptHistoryPanel({ courseId, disabled, onReview, onResume }: {
-  courseId: string; disabled: boolean; onReview: (attempt: Attempt) => void; onResume: () => void;
+export default function AttemptHistoryPanel({ courseId, disabled, onReview, onResume, kind = "mock" }: {
+  courseId: string; kind?: TestKind; disabled: boolean; onReview: (attempt: Attempt) => void; onResume: () => void;
 }) {
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
   const [loaded, setLoaded] = useState<{ page: number; revision: number; data?: AttemptHistory; error?: string }>();
   useEffect(() => {
     const controller = new AbortController();
-    mockTestApi.history(courseId, page, controller.signal).then(
+    getTestApi(kind).history(courseId, page, controller.signal).then(
       data => { if (!controller.signal.aborted) setLoaded({ page, revision, data }); },
       error => { if (!controller.signal.aborted) setLoaded({ page, revision, error: getApiErrorMessage(error) }); },
     );
     return () => controller.abort();
-  }, [courseId, page, revision]);
+  }, [courseId, page, revision, kind]);
 
   const current = loaded?.page === page && loaded.revision === revision ? loaded : undefined;
   const data = current?.data;
@@ -39,12 +39,12 @@ export default function AttemptHistoryPanel({ courseId, disabled, onReview, onRe
               const value = accuracy(attempt.correctCount ?? 0, attempt.incorrectCount ?? 0);
               return <article key={attempt.id} className="rounded-xl border border-white/10 bg-[#080d1d] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div><p className="font-semibold">{attemptDate(attempt.startedAt)} IST</p><p className="mt-1 text-xs text-slate-400">{active ? "Timer is still running" : `Time taken: ${elapsedLabel(attempt)}`}</p></div>
+                  <div>{kind === "pyq" && <p className="font-semibold">{attempt.paperTitle || "PYQ paper"} · {attempt.paperYear}{attempt.examDay != null ? ` · Day ${attempt.examDay}` : ""}</p>}<p className={kind === "pyq" ? "mt-1 text-sm text-slate-400" : "font-semibold"}>{attemptDate(attempt.startedAt)} IST</p><p className="mt-1 text-xs text-slate-400">{active ? "Timer is still running" : `Time taken: ${elapsedLabel(attempt)}`}</p></div>
                   <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${active ? "bg-amber-400/10 text-amber-300" : attempt.status === "expired" ? "bg-slate-400/10 text-slate-300" : "bg-emerald-400/10 text-emerald-300"}`}>{active ? "In progress" : attempt.status === "expired" ? "Time expired" : "Submitted"}</span>
                 </div>
                 <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
                   {!active && <div className="flex flex-wrap gap-5 text-sm text-slate-400">
-                    <div>Score<strong className="block text-xl text-cyan-300">{attempt.score ?? "—"}<span className="text-sm text-slate-400"> / {attempt.totalQuestions}</span></strong></div>
+                    <div>Score<strong className="block text-xl text-cyan-300">{attempt.score ?? "—"}<span className="text-sm text-slate-400"> / {maxScore(attempt)}</span></strong></div>
                     <div>Accuracy<strong className="block text-xl text-white">{value === null ? "—" : `${value}%`}</strong></div>
                   </div>}
                   <button type="button" className={secondaryButton} disabled={disabled} onClick={() => active ? onResume() : onReview(attempt)}>{active ? "Resume test" : "View result"}<ChevronRight className="ml-1 size-4" aria-hidden="true" /></button>

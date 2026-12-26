@@ -39,3 +39,6 @@ export function attemptDate(value: string) {
     timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short",
   }).format(date);
 }
+
+// PYQ marks can differ from its question count; mock tests award one mark each.
+export const maxScore = (attempt: Attempt) => attempt.totalMarks ?? attempt.totalQuestions;

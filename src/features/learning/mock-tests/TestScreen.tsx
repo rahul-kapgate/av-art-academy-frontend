@@ -4,13 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Clock, Flag } from "lucide-react";
 import { ApiError, getApiErrorMessage } from "@/src/lib/api/apiError";
 import { Message, panelClass, primaryButton, secondaryButton } from "@/src/features/enrollment/components/EnrollmentUI";
-import { mockTestApi, type AnswerPatch, type Attempt, type TestData } from "./api";
+import { getTestApi, type TestKind, type AnswerPatch, type Attempt, type TestData } from "./api";
 import { anchorClock, formatTimer, remainingSeconds } from "./clock";
 import QuestionImage from "./QuestionImage";
 
 type Pending = { questionId: string; patch: AnswerPatch };
 
-export default function TestScreen({ courseId, initial, onFinished }: { courseId: string; initial: TestData; onFinished: (attempt: Attempt) => void }) {
+export default function TestScreen({ courseId, initial, onFinished, kind = "mock" }: { courseId: string; initial: TestData; kind?: TestKind; onFinished: (attempt: Attempt) => void }) {
+  const api = getTestApi(kind);
   const [data, setData] = useState(initial);
   const [index, setIndex] = useState(() => Math.max(0, initial.questions.findIndex(q => q.selectedOptionId === null)));
   const [anchor, setAnchor] = useState(() => anchorClock(initial.attempt));
@@ -57,7 +58,7 @@ export default function TestScreen({ courseId, initial, onFinished }: { courseId
     setBusy("check");
     setError("");
     try {
-      const fresh = await mockTestApi.resume(courseId, attemptId, signal);
+      const fresh = await api.resume(courseId, attemptId, signal);
       if (signal.aborted) return;
       if (fresh.attempt.status !== "in_progress") { onFinished(fresh.attempt); return; }
       setData(fresh);
@@ -70,7 +71,7 @@ export default function TestScreen({ courseId, initial, onFinished }: { courseId
       lock.current = false;
       if (!signal.aborted) setBusy(null);
     }
-  }, [courseId, attemptId, onFinished, syncClock]);
+  }, [api, courseId, attemptId, onFinished, syncClock]);
 
   // The server decides whether the deadline has actually passed. A clock
   // skew or rounded countdown can never cause an early manual submission.
@@ -95,7 +96,7 @@ export default function TestScreen({ courseId, initial, onFinished }: { courseId
     setBusy("save");
     setError("");
     try {
-      const saved = await mockTestApi.save(courseId, attemptId, change.questionId, change.patch, signal);
+      const saved = await api.save(courseId, attemptId, change.questionId, change.patch, signal);
       if (signal.aborted) return;
       if (saved.attempt.status !== "in_progress") { onFinished(saved.attempt); return; }
       setData(old => ({ attempt: saved.attempt, questions: old.questions.map(q => q.id === saved.question.id ? saved.question : q) }));
@@ -121,7 +122,7 @@ export default function TestScreen({ courseId, initial, onFinished }: { courseId
     setConfirm(false);
     setError("");
     try {
-      const result = await mockTestApi.submit(courseId, attemptId, signal);
+      const result = await api.submit(courseId, attemptId, signal);
       if (!signal.aborted) onFinished(result.attempt);
     } catch (err) {
       if (!signal.aborted) { setError(getApiErrorMessage(err)); setCheckRequired(true); }
@@ -146,7 +147,7 @@ export default function TestScreen({ courseId, initial, onFinished }: { courseId
 
   return <section className="space-y-4">
     <header className={`${panelClass} flex flex-wrap items-center justify-between gap-3`}>
-      <div><h2 className="text-xl font-bold">Mock Test</h2><p className="mt-1 text-sm text-slate-400">{answered} of {data.questions.length} answered</p></div>
+      <div><h2 className="text-xl font-bold">{kind === "pyq" ? data.attempt.paperTitle || "PYQ Test" : "Mock Test"}</h2>{kind === "pyq" && <p className="mt-1 text-sm text-slate-400">{data.attempt.paperYear}{data.attempt.examDay != null ? ` · Day ${data.attempt.examDay}` : ""} · {data.attempt.totalMarks} marks</p>}<p className="mt-1 text-sm text-slate-400">{answered} of {data.questions.length} answered</p></div>
       <div className={`flex items-center gap-2 rounded-xl border px-4 py-2 ${seconds <= 300 ? "border-red-400/30 bg-red-400/10 text-red-300" : "border-cyan-400/20 bg-cyan-400/10 text-cyan-300"}`}>
         <Clock className="size-5" aria-hidden="true" /><div><p className="text-xs">Time remaining</p><p role="timer" className="text-2xl font-bold tabular-nums">{formatTimer(seconds)}</p></div>
       </div>
@@ -160,11 +161,11 @@ export default function TestScreen({ courseId, initial, onFinished }: { courseId
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_250px]">
       <div className={`${panelClass} min-w-0 space-y-5`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-semibold">Question {question.position} of {data.questions.length}</h3>
+          <h3 className="font-semibold">Question {question.position} of {data.questions.length}{question.marks != null && <span className="ml-2 text-xs font-normal text-slate-400">({question.marks} mark{question.marks === 1 ? "" : "s"})</span>}</h3>
           <span role="status" className="text-xs text-slate-400">{busy === "save" ? "Saving…" : pending ? "Not saved" : "Answers saved"}</span>
         </div>
         <p className="whitespace-pre-wrap break-words text-lg font-medium leading-relaxed">{question.questionText}</p>
-        {question.hasImage && <QuestionImage key={question.id} courseId={courseId} attemptId={attemptId} questionId={question.id} />}
+        {question.hasImage && <QuestionImage kind={kind} key={question.id} courseId={courseId} attemptId={attemptId} questionId={question.id} />}
         <fieldset disabled={disabled} className="space-y-3 disabled:opacity-70">
           <legend className="sr-only">Select an answer</legend>
           {question.options.map((option, i) => {
@@ -186,7 +187,7 @@ export default function TestScreen({ courseId, initial, onFinished }: { courseId
       </div>
       <aside className={`${panelClass} space-y-4`}>
         <h3 className="font-semibold">Question navigator</h3>
-        <div className="grid grid-cols-5 gap-2">
+        <div className={`grid grid-cols-5 gap-2 ${data.questions.length > 50 ? "max-h-80 overflow-y-auto p-1" : ""}`}>
           {data.questions.map((q, i) => <button key={q.id} type="button" aria-label={`Question ${q.position}, ${q.selectedOptionId !== null ? "answered" : "unanswered"}${q.markedForReview ? ", marked for review" : ""}`} aria-current={i === index ? "step" : undefined} disabled={blockedNavigation} onClick={() => setIndex(i)}
             className={`relative flex min-h-10 items-center justify-center rounded-lg border text-sm font-semibold disabled:opacity-70 ${i === index ? "ring-2 ring-cyan-400 ring-offset-2 ring-offset-[#10192f]" : ""} ${q.markedForReview ? "border-amber-400/40 bg-amber-400/10 text-amber-300" : q.selectedOptionId !== null ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-300" : "border-white/10 bg-[#080d1d] text-slate-300"}`}>
             {q.position}{q.markedForReview ? <Flag className="absolute right-0.5 top-0.5 size-2.5" aria-hidden="true" /> : q.selectedOptionId !== null ? <Check className="absolute right-0.5 top-0.5 size-2.5" aria-hidden="true" /> : null}

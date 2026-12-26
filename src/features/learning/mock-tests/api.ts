@@ -6,6 +6,12 @@ export type Attempt = {
   status: "in_progress" | "submitted" | "expired";
   totalQuestions: number;
   durationMinutes: number;
+  // PYQ attempts additionally snapshot the paper metadata and maximum marks.
+  paperId?: string | null;
+  paperTitle?: string;
+  paperYear?: number;
+  examDay?: number | null;
+  totalMarks?: number;
   startedAt: string;
   deadlineAt: string;
   completedAt: string | null;
@@ -23,6 +29,7 @@ export type Question = {
   questionText: string;
   options: { id: number; text: string }[];
   difficulty: "easy" | "medium" | "hard";
+  marks?: number;
   hasImage: boolean;
   selectedOptionId: number | null;
   markedForReview: boolean;
@@ -57,33 +64,69 @@ export type Availability = {
   activeAttempt: Attempt | null;
 };
 
-const base = (courseId: string) => `/me/courses/${encodeURIComponent(courseId)}/mock-tests`;
-const attempt = (courseId: string, id: string) => `${base(courseId)}/attempts/${encodeURIComponent(id)}`;
-const question = (courseId: string, id: string, questionId: string) => `${attempt(courseId, id)}/questions/${encodeURIComponent(questionId)}`;
+export type TestKind = "mock" | "pyq";
+export type PyqPaper = {
+  id: string;
+  title: string;
+  year: number;
+  examDay: number | null;
+  totalQuestions: number;
+  durationMinutes: number;
+  totalMarks: number;
+  displayOrder: number;
+};
+export type PyqAvailability = { papers: PyqPaper[]; activeAttempt: Attempt | null };
+
+export const testBase = (courseId: string, kind: TestKind) =>
+  `/me/courses/${encodeURIComponent(courseId)}/${kind === "pyq" ? "pyq-tests" : "mock-tests"}`;
+
+// Both exams use the same attempt protocol. Only paper selection/start differs.
+function createAttemptApi(kind: TestKind) {
+  const base = (courseId: string) => testBase(courseId, kind);
+  const attempt = (courseId: string, id: string) => `${base(courseId)}/attempts/${encodeURIComponent(id)}`;
+  const question = (courseId: string, id: string, questionId: string) => `${attempt(courseId, id)}/questions/${encodeURIComponent(questionId)}`;
+  return {
+    resume(courseId: string, id: string, signal?: AbortSignal) {
+      return apiRequest<TestData>({ method: "GET", url: attempt(courseId, id), requiresAuth: true, signal });
+    },
+    save(courseId: string, id: string, questionId: string, data: AnswerPatch, signal?: AbortSignal) {
+      return apiRequest<{ attempt: Attempt; question: Question }>({ method: "PATCH", url: question(courseId, id, questionId), data, requiresAuth: true, signal });
+    },
+    submit(courseId: string, id: string, signal?: AbortSignal) {
+      return apiRequest<{ attempt: Attempt }>({ method: "POST", url: `${attempt(courseId, id)}/submit`, data: {}, requiresAuth: true, signal });
+    },
+    history(courseId: string, page: number, signal?: AbortSignal) {
+      return apiRequest<AttemptHistory>({ method: "GET", url: `${base(courseId)}/attempts`, params: { page, limit: 10 }, requiresAuth: true, signal });
+    },
+    result(courseId: string, id: string, signal?: AbortSignal) {
+      return apiRequest<TestResult>({ method: "GET", url: `${attempt(courseId, id)}/result`, requiresAuth: true, signal });
+    },
+    image(courseId: string, id: string, questionId: string, signal?: AbortSignal) {
+      return apiRequest<{ url: string; expiresIn: number }>({ method: "GET", url: `${question(courseId, id, questionId)}/image`, requiresAuth: true, signal });
+    },
+  };
+}
+
+const mockAttempts = createAttemptApi("mock");
+const pyqAttempts = createAttemptApi("pyq");
+export const getTestApi = (kind: TestKind) => kind === "pyq" ? pyqAttempts : mockAttempts;
 
 export const mockTestApi = {
+  ...mockAttempts,
   availability(courseId: string, signal?: AbortSignal) {
-    return apiRequest<Availability>({ method: "GET", url: base(courseId), requiresAuth: true, signal });
+    return apiRequest<Availability>({ method: "GET", url: testBase(courseId, "mock"), requiresAuth: true, signal });
   },
   start(courseId: string, signal?: AbortSignal) {
-    return apiRequest<TestData & { created: boolean }>({ method: "POST", url: `${base(courseId)}/attempts`, data: {}, requiresAuth: true, signal });
+    return apiRequest<TestData & { created: boolean }>({ method: "POST", url: `${testBase(courseId, "mock")}/attempts`, data: {}, requiresAuth: true, signal });
   },
-  resume(courseId: string, id: string, signal?: AbortSignal) {
-    return apiRequest<TestData>({ method: "GET", url: attempt(courseId, id), requiresAuth: true, signal });
+};
+
+export const pyqTestApi = {
+  ...pyqAttempts,
+  availability(courseId: string, signal?: AbortSignal) {
+    return apiRequest<PyqAvailability>({ method: "GET", url: testBase(courseId, "pyq"), requiresAuth: true, signal });
   },
-  save(courseId: string, id: string, questionId: string, data: AnswerPatch, signal?: AbortSignal) {
-    return apiRequest<{ attempt: Attempt; question: Question }>({ method: "PATCH", url: question(courseId, id, questionId), data, requiresAuth: true, signal });
-  },
-  submit(courseId: string, id: string, signal?: AbortSignal) {
-    return apiRequest<{ attempt: Attempt }>({ method: "POST", url: `${attempt(courseId, id)}/submit`, data: {}, requiresAuth: true, signal });
-  },
-  history(courseId: string, page: number, signal?: AbortSignal) {
-    return apiRequest<AttemptHistory>({ method: "GET", url: `${base(courseId)}/attempts`, params: { page, limit: 10 }, requiresAuth: true, signal });
-  },
-  result(courseId: string, id: string, signal?: AbortSignal) {
-    return apiRequest<TestResult>({ method: "GET", url: `${attempt(courseId, id)}/result`, requiresAuth: true, signal });
-  },
-  image(courseId: string, id: string, questionId: string, signal?: AbortSignal) {
-    return apiRequest<{ url: string; expiresIn: number }>({ method: "GET", url: `${question(courseId, id, questionId)}/image`, requiresAuth: true, signal });
+  start(courseId: string, paperId: string, signal?: AbortSignal) {
+    return apiRequest<TestData & { created: boolean }>({ method: "POST", url: `${testBase(courseId, "pyq")}/attempts`, data: { paperId }, requiresAuth: true, signal });
   },
 };
