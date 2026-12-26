@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
       "/api/v1/checkout/verify",
       "/api/v1/checkout/:orderId",
       "/api/v1/checkout/:orderId/reconcile",
+      "/api/v1/courses/:courseId/modules",
     ];
     return paths.map((path) => ({ source: path, destination: `${api}${path}` }));
   },

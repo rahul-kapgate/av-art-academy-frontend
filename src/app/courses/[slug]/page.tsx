@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import Image from "next/image";
 import Link from "next/link";
 
 import { notFound } from "next/navigation";
@@ -8,11 +7,13 @@ import { notFound } from "next/navigation";
 import Header from "@/src/app/landing/components/Header";
 import Footer from "@/src/app/landing/components/Footer";
 
-import CourseEnrollmentAction from "@/src/features/courses/components/CourseEnrollmentAction";
+import CourseInfoCard from "@/src/features/courses/components/CourseInfoCard";
+import CourseModulesSection from "@/src/features/courses/components/CourseModulesSection";
+import { CourseEnrollmentProvider } from "@/src/features/courses/components/CourseEnrollmentProvider";
 
 import { getCourseBySlug } from "@/src/features/courses/api/getCourseBySlug";
 
-import type { CourseAccess, CourseDetails } from "@/src/features/courses/types";
+import type { CourseAccess } from "@/src/features/courses/types";
 
 /* =========================================
    PAGE PROPS
@@ -181,25 +182,6 @@ function ClockIcon() {
   );
 }
 
-function BookIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 7c-3-3-6-3-9-2v14c3-1 6-1 9 2 3-3 6-3 9-2V5c-3-1-6-1-9 2Z" />
-      <path d="M12 7v14" />
-    </svg>
-  );
-}
-
 function LanguageIcon() {
   return (
     <svg
@@ -216,275 +198,6 @@ function LanguageIcon() {
       <circle cx="12" cy="12" r="9" />
       <path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z" />
     </svg>
-  );
-}
-
-/* =========================================
-   COURSE INFORMATION CARD
-========================================== */
-
-function CourseInfoCard({ course }: { course: CourseDetails }) {
-  const { isFree, priceAmount, salePriceAmount, currency } = course.pricing;
-
-  // Use actual API pricing.
-  const discountedPrice =
-    !isFree &&
-    priceAmount > 0 &&
-    salePriceAmount !== null &&
-    salePriceAmount >= 0 &&
-    salePriceAmount < priceAmount
-      ? salePriceAmount
-      : null;
-
-  const hasDiscount = discountedPrice !== null;
-
-  const finalPrice = discountedPrice ?? priceAmount;
-
-  const discountPercentage = hasDiscount
-    ? Math.round(((priceAmount - finalPrice) / priceAmount) * 100)
-    : 0;
-
-  const savingsAmount = priceAmount - finalPrice;
-
-  // Only format the price for display.
-  const formatPrice = (amount: number) =>
-    new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }).format(amount);
-
-  // Use the public URL directly.
-  const imageSrc = course.media.bannerPath || course.media.thumbnailPath;
-
-  const duration = formatDuration(course.estimatedDurationMinutes);
-
-  const access = formatAccess(course.access);
-
-  return (
-    <div
-      className="
-        overflow-hidden
-        rounded-2xl border border-white/10
-        bg-[#101A34]
-        shadow-xl shadow-black/20
-      "
-    >
-      {/* =====================================
-          COURSE IMAGE
-      ====================================== */}
-
-      <div className="relative aspect-[16/10] overflow-hidden bg-[#10194F]">
-        {imageSrc ? (
-          <Image
-            src={imageSrc}
-            alt={course.title}
-            fill
-            unoptimized
-            className="object-contain"
-          />
-        ) : (
-          <div
-            className="
-              flex h-full flex-col
-              items-center justify-center
-              bg-gradient-to-br
-              from-[#172554]
-              via-[#1A237E]
-              to-[#164E63]
-              p-6 text-center
-            "
-          >
-            <div className="relative mb-4 h-16 w-16 overflow-hidden rounded-2xl bg-white">
-              <Image
-                src="/logo.jpeg"
-                alt="AV Art Academy"
-                fill
-                sizes="64px"
-                className="object-contain"
-              />
-            </div>
-
-            <p className="text-lg font-bold text-white">{course.title}</p>
-
-            <p className="mt-2 text-xs uppercase tracking-widest text-cyan-200">
-              AV Art Academy
-            </p>
-          </div>
-        )}
-
-        {isFree && (
-          <span
-            className="
-              absolute left-3 top-3
-              rounded-full bg-emerald-500
-              px-3 py-1.5
-              text-xs font-bold text-white
-            "
-          >
-            Free Course
-          </span>
-        )}
-
-        {hasDiscount && (
-          <span
-            className="
-              absolute right-3 top-3
-              rounded-full bg-amber-400
-              px-3 py-1.5
-              text-xs font-bold
-              text-[#1C1917]
-            "
-          >
-            {discountPercentage}% OFF
-          </span>
-        )}
-      </div>
-
-      {/* =====================================
-          PRICING
-      ====================================== */}
-
-      <div className="p-5 sm:p-6">
-        <p className="text-xs font-medium text-slate-400">Course price</p>
-
-        <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span
-            className="
-              text-3xl font-extrabold
-              tracking-tight text-white
-            "
-          >
-            {isFree ? "Free" : formatPrice(finalPrice)}
-          </span>
-
-          {hasDiscount && (
-            <span className="text-base text-slate-400 line-through">
-              {formatPrice(priceAmount)}
-            </span>
-          )}
-        </div>
-
-        {hasDiscount && (
-          <p className="mt-2 text-xs font-semibold text-emerald-400">
-            Save {formatPrice(savingsAmount)} on this course
-          </p>
-        )}
-
-        {/* Authentication / Enrollment */}
-        <div className="mt-5">
-          <CourseEnrollmentAction courseId={course.id} slug={course.slug} isFree={isFree} />
-        </div>
-
-        <p className="mt-3 text-center text-xs leading-5 text-slate-400">
-          {access}
-        </p>
-
-        {/* ===================================
-            COURSE FEATURES
-        ==================================== */}
-
-        <div className="mt-6 border-t border-white/10 pt-5">
-          <h2 className="text-sm font-bold text-white">Course information</h2>
-
-          <dl className="mt-4 space-y-4 text-sm">
-            {course.language && (
-              <div className="flex items-center justify-between gap-3">
-                <dt className="flex items-center gap-2 text-slate-400">
-                  <span className="text-cyan-300">
-                    <LanguageIcon />
-                  </span>
-                  Language
-                </dt>
-
-                <dd className="text-right font-medium text-slate-200">
-                  {course.language}
-                </dd>
-              </div>
-            )}
-
-            {duration && (
-              <div className="flex items-center justify-between gap-3">
-                <dt className="flex items-center gap-2 text-slate-400">
-                  <span className="text-cyan-300">
-                    <ClockIcon />
-                  </span>
-                  Duration
-                </dt>
-
-                <dd className="text-right font-medium text-slate-200">
-                  {duration}
-                </dd>
-              </div>
-            )}
-
-            {course.level && (
-              <div className="flex items-center justify-between gap-3">
-                <dt className="flex items-center gap-2 text-slate-400">
-                  <span className="text-cyan-300">
-                    <BookIcon />
-                  </span>
-                  Level
-                </dt>
-
-                <dd className="text-right font-medium text-slate-200">
-                  {course.level}
-                </dd>
-              </div>
-            )}
-
-            <div className="flex items-center justify-between gap-3">
-              <dt className="flex items-center gap-2 text-slate-400">
-                <span className="text-cyan-300">
-                  <CheckIcon />
-                </span>
-                Access
-              </dt>
-
-              <dd className="max-w-[55%] text-right font-medium text-slate-200">
-                {access}
-              </dd>
-            </div>
-
-            {course.liveClassesAvailable && (
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-400">Live classes</dt>
-
-                <dd className="font-semibold text-emerald-400">Available</dd>
-              </div>
-            )}
-
-            {course.certificateAvailable && (
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-400">Certificate</dt>
-
-                <dd className="font-semibold text-emerald-400">Available</dd>
-              </div>
-            )}
-          </dl>
-        </div>
-
-        {/* Course help */}
-        <div className="mt-6 border-t border-white/10 pt-5 text-center">
-          <p className="text-xs text-slate-400">
-            Have questions about this course?
-          </p>
-
-          <Link
-            href="/contact"
-            className="
-              mt-2 inline-block
-              text-sm font-semibold
-              text-cyan-300
-              hover:text-cyan-200
-            "
-          >
-            Talk to our team
-          </Link>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -743,6 +456,7 @@ export default async function CourseDetailsPage({ params }: CoursePageProps) {
             MAIN COURSE CONTENT
         ==================================== */}
 
+        <CourseEnrollmentProvider courseId={course.id}>
         <div
           className="
             mx-auto grid max-w-7xl
@@ -762,7 +476,7 @@ export default async function CourseDetailsPage({ params }: CoursePageProps) {
           ================================== */}
 
           <aside
-            aria-label="Course pricing and enrollment"
+            aria-label="Course enrollment and support"
             className="
               min-w-0
               lg:sticky lg:top-24
@@ -810,6 +524,8 @@ export default async function CourseDetailsPage({ params }: CoursePageProps) {
               </p>
             </section>
 
+            <CourseModulesSection key={course.id} courseId={course.id} />
+
             {/* Learning outcomes */}
             <CourseContentSection
               id="what-you-will-learn"
@@ -831,64 +547,9 @@ export default async function CourseDetailsPage({ params }: CoursePageProps) {
               items={course.courseHighlights}
             />
 
-            {/* =================================
-                COURSE SUPPORT CTA
-            ================================== */}
-
-            <section
-              className="
-                overflow-hidden
-                rounded-2xl border
-                border-cyan-400/15
-                bg-gradient-to-br
-                from-[#101A34]
-                to-[#132C47]
-                p-5 sm:p-7
-              "
-            >
-              <h2 className="text-xl font-bold text-white">
-                Ready to start your creative journey?
-              </h2>
-
-              <p className="mt-3 text-sm leading-7 text-slate-300">
-                Need help choosing the right course? Our team can guide you
-                based on your learning goals and exam preparation requirements.
-              </p>
-
-              <div className="mt-5 flex flex-wrap gap-3">
-                <Link
-                  href="/contact"
-                  className="
-                    inline-flex min-h-11
-                    items-center justify-center
-                    rounded-xl bg-cyan-400
-                    px-5 py-3 text-sm font-bold
-                    text-[#061426]
-                    hover:bg-cyan-300
-                  "
-                >
-                  Contact Us
-                </Link>
-
-                <Link
-                  href="/courses"
-                  className="
-                    inline-flex min-h-11
-                    items-center justify-center
-                    rounded-xl border
-                    border-white/15
-                    px-5 py-3
-                    text-sm font-semibold
-                    text-slate-200
-                    hover:bg-white/5
-                  "
-                >
-                  Explore Other Courses
-                </Link>
-              </div>
-            </section>
           </div>
         </div>
+        </CourseEnrollmentProvider>
       </main>
 
       <Footer />
