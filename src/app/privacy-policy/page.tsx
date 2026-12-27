@@ -2,6 +2,7 @@ import { DEFAULT_IMAGE } from "@/src/lib/seo/config";
 import { SITE_URL } from "@/src/lib/seo/config";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { AnalyticsPreferences } from "@/src/features/analytics/analytics-provider";
 import Link from "next/link";
 
 import Header from "../landing/components/Header";
@@ -707,6 +708,15 @@ export default function PrivacyPolicyPage() {
                 essential cookies may prevent certain features, including
                 account login, from working correctly.
               </p>
+              <p>
+                With your permission, we use Google Analytics to measure visits
+                to public website pages. Analytics is optional and can be
+                disabled at any time below. We do not intentionally send
+                student account details, examination responses or payment data
+                to Google Analytics.
+              </p>
+
+              <AnalyticsPreferences />
             </PolicySection>
 
             {/* Third-Party Services */}
@@ -726,7 +736,7 @@ export default function PrivacyPolicyPage() {
                   {
                     name: "Google",
                     purpose:
-                      "Account authentication and supported Google Sign-In.",
+                      "Account authentication, supported Google Sign-In and optional website analytics.",
                     href: "https://policies.google.com/privacy",
                   },
                   {

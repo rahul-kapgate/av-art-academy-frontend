@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/src/features/auth/context/AuthProvider";
 import { Toaster } from "sonner";
+import { Suspense } from "react";
+import { Analytics } from "@/src/features/analytics/analytics-provider";
 
 import "./globals.css";
 
@@ -108,6 +110,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         "
       >
         <AuthProvider>{children}</AuthProvider>
+        <Suspense fallback={null}>
+          <Analytics />
+        </Suspense>
         <Toaster
           position="bottom-right"
           theme="dark"
