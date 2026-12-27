@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, History } from "lucide-react";
 import { getApiErrorMessage } from "@/src/lib/api/apiError";
 import { LoadingState, Message, panelClass, secondaryButton } from "@/src/features/enrollment/components/EnrollmentUI";
-import { getTestApi, type TestKind, type Attempt, type AttemptHistory } from "./api";
+import { getTestApi, type PracticeTestKind, type Attempt, type AttemptHistory } from "./api";
 import { accuracy, attemptDate, elapsedLabel, maxScore } from "./resultStats";
 
 export default function AttemptHistoryPanel({ courseId, disabled, onReview, onResume, kind = "mock" }: {
-  courseId: string; kind?: TestKind; disabled: boolean; onReview: (attempt: Attempt) => void; onResume: () => void;
+  courseId: string; kind?: PracticeTestKind; disabled: boolean; onReview: (attempt: Attempt) => void; onResume: () => void;
 }) {
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);

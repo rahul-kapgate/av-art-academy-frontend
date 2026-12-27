@@ -7,6 +7,7 @@ import { LoadingState, Message, panelClass, secondaryButton } from "@/src/featur
 import { getTestApi, type TestKind, type TestResult } from "./api";
 import { accuracy, attemptDate, difficultyBreakdown, elapsedLabel, filterQuestions, maxScore, questionOutcome, type ReviewFilter } from "./resultStats";
 import QuestionImage from "./QuestionImage";
+import LiveLeaderboard from "../live-tests/LiveLeaderboard";
 
 const outcomeStyles = {
   correct: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
@@ -34,8 +35,8 @@ export default function ResultScreen({ courseId, attemptId, onBack, kind = "mock
         if (!controller.signal.aborted) {
           // The backend enforces ownership, enrollment and completion.
           // Do not render a question review if a test is still active.
-          setLoaded(data.attempt.status === "in_progress"
-            ? { revision, error: "Submit the test before viewing the result." }
+          setLoaded(data.attempt.status === "in_progress" || (kind === "live" && !data.attempt.resultAvailable)
+            ? { revision, error: kind === "live" ? "The result is not available yet." : "Submit the test before viewing the result." }
             : { revision, data });
         }
       },
@@ -46,10 +47,10 @@ export default function ResultScreen({ courseId, attemptId, onBack, kind = "mock
 
   const current = loaded?.revision === revision ? loaded : undefined;
   return <div className="space-y-5">
-    <button type="button" className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-300 hover:underline" onClick={onBack}><ArrowLeft className="size-4" aria-hidden="true" /> Back to {kind === "pyq" ? "PYQ Tests" : "Mock Tests"}</button>
+    <button type="button" className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-300 hover:underline" onClick={onBack}><ArrowLeft className="size-4" aria-hidden="true" /> Back to {kind === "live" ? "Live Tests" : kind === "pyq" ? "PYQ Tests" : "Mock Tests"}</button>
     {!current ? <div className={panelClass}><LoadingState>Loading your result…</LoadingState></div>
       : current.error || !current.data ? <div className={`${panelClass} space-y-3`}><Message type="error">{current.error || "Result unavailable."}</Message><button type="button" className={secondaryButton} onClick={() => setRevision(v => v + 1)}>Retry</button></div>
-      : <><Scorecard data={current.data} kind={kind} /><AnswerReview kind={kind} key={attemptId} courseId={courseId} data={current.data} /></>}
+      : <><Scorecard data={current.data} kind={kind} />{kind === "live" && <LiveLeaderboard courseId={courseId} testId={attemptId} />}<AnswerReview kind={kind} key={attemptId} courseId={courseId} data={current.data} /></>}
   </div>;
 }
 
@@ -61,7 +62,7 @@ function Scorecard({ data, kind }: { data: TestResult; kind: TestKind }) {
     <section className={panelClass}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-bold">{attempt.status === "expired" ? <Clock className="size-6 text-cyan-300" aria-hidden="true" /> : <CheckCircle2 className="size-6 text-emerald-400" aria-hidden="true" />} {kind === "pyq" ? "PYQ Test Result" : "Mock Test Result"}</h2>
+          <h2 className="flex items-center gap-2 text-xl font-bold">{attempt.status === "expired" ? <Clock className="size-6 text-cyan-300" aria-hidden="true" /> : <CheckCircle2 className="size-6 text-emerald-400" aria-hidden="true" />} {kind === "live" ? attempt.liveTestTitle || "Live Test Result" : kind === "pyq" ? "PYQ Test Result" : "Mock Test Result"}</h2>
           {kind === "pyq" && <p className="mt-2 font-semibold">{attempt.paperTitle} · {attempt.paperYear}{attempt.examDay != null ? ` · Day ${attempt.examDay}` : ""}</p>}
           <p className="mt-2 text-sm text-slate-400">{attempt.completedAt ? `${attemptDate(attempt.completedAt)} IST` : "Completed attempt"}</p>
         </div>
@@ -126,7 +127,7 @@ function AnswerReview({ courseId, data, kind }: { courseId: string; data: TestRe
         </div>
         {question.marks != null && <p className="text-xs text-slate-400">Marks earned: {question.isCorrect ? question.marks : 0} / {question.marks}</p>}
         <p className="whitespace-pre-wrap break-words text-base font-medium leading-relaxed">{question.questionText}</p>
-        {question.hasImage && <QuestionImage kind={kind} key={question.id} courseId={courseId} attemptId={data.attempt.id} questionId={question.id} />}
+        {question.hasImage && <QuestionImage kind={kind} key={question.id} courseId={courseId} attemptId={data.attempt.liveTestId ?? data.attempt.id} questionId={question.id} />}
         <div className="space-y-2">
           {question.options.map((option, i) => {
             const correct = option.id === question.correctOptionId;

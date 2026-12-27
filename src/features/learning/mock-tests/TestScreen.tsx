@@ -24,7 +24,8 @@ export default function TestScreen({ courseId, initial, onFinished, kind = "mock
   const submissionDialog = useRef<HTMLDialogElement>(null);
   const lock = useRef(false);
   const request = useRef<AbortController | null>(null);
-  const attemptId = initial.attempt.id;
+  // Live tests use the scheduled test ID in their endpoint paths.
+  const attemptId = initial.attempt.liveTestId ?? initial.attempt.id;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -99,7 +100,7 @@ export default function TestScreen({ courseId, initial, onFinished, kind = "mock
       const saved = await api.save(courseId, attemptId, change.questionId, change.patch, signal);
       if (signal.aborted) return;
       if (saved.attempt.status !== "in_progress") { onFinished(saved.attempt); return; }
-      setData(old => ({ attempt: saved.attempt, questions: old.questions.map(q => q.id === saved.question.id ? saved.question : q) }));
+      setData(old => ({ attempt: { ...old.attempt, ...saved.attempt, durationMinutes: old.attempt.durationMinutes }, questions: old.questions.map(q => q.id === saved.question.id ? saved.question : q) }));
       syncClock(saved.attempt);
       setPending(null);
     } catch (err) {
@@ -147,7 +148,7 @@ export default function TestScreen({ courseId, initial, onFinished, kind = "mock
 
   return <section className="space-y-4">
     <header className={`${panelClass} flex flex-wrap items-center justify-between gap-3`}>
-      <div><h2 className="text-xl font-bold">{kind === "pyq" ? data.attempt.paperTitle || "PYQ Test" : "Mock Test"}</h2>{kind === "pyq" && <p className="mt-1 text-sm text-slate-400">{data.attempt.paperYear}{data.attempt.examDay != null ? ` · Day ${data.attempt.examDay}` : ""} · {data.attempt.totalMarks} marks</p>}<p className="mt-1 text-sm text-slate-400">{answered} of {data.questions.length} answered</p></div>
+      <div><h2 className="text-xl font-bold">{kind === "live" ? data.attempt.liveTestTitle || "Live Test" : kind === "pyq" ? data.attempt.paperTitle || "PYQ Test" : "Mock Test"}</h2>{kind === "pyq" && <p className="mt-1 text-sm text-slate-400">{data.attempt.paperYear}{data.attempt.examDay != null ? ` · Day ${data.attempt.examDay}` : ""} · {data.attempt.totalMarks} marks</p>}<p className="mt-1 text-sm text-slate-400">{answered} of {data.questions.length} answered</p></div>
       <div className={`flex items-center gap-2 rounded-xl border px-4 py-2 ${seconds <= 300 ? "border-red-400/30 bg-red-400/10 text-red-300" : "border-cyan-400/20 bg-cyan-400/10 text-cyan-300"}`}>
         <Clock className="size-5" aria-hidden="true" /><div><p className="text-xs">Time remaining</p><p role="timer" className="text-2xl font-bold tabular-nums">{formatTimer(seconds)}</p></div>
       </div>

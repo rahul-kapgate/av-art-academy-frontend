@@ -1,8 +1,12 @@
 import { apiRequest } from "@/src/lib/api/client";
+import { liveTestApi } from "../live-tests/api";
 
 export type Attempt = {
   id: string;
   courseId: string;
+  liveTestId?: string;
+  liveTestTitle?: string;
+  resultAvailable?: boolean;
   status: "in_progress" | "submitted" | "expired";
   totalQuestions: number;
   durationMinutes: number;
@@ -64,7 +68,8 @@ export type Availability = {
   activeAttempt: Attempt | null;
 };
 
-export type TestKind = "mock" | "pyq";
+export type PracticeTestKind = "mock" | "pyq";
+export type TestKind = PracticeTestKind | "live";
 export type PyqPaper = {
   id: string;
   title: string;
@@ -77,11 +82,11 @@ export type PyqPaper = {
 };
 export type PyqAvailability = { papers: PyqPaper[]; activeAttempt: Attempt | null };
 
-export const testBase = (courseId: string, kind: TestKind) =>
+export const testBase = (courseId: string, kind: PracticeTestKind) =>
   `/me/courses/${encodeURIComponent(courseId)}/${kind === "pyq" ? "pyq-tests" : "mock-tests"}`;
 
 // Both exams use the same attempt protocol. Only paper selection/start differs.
-function createAttemptApi(kind: TestKind) {
+function createAttemptApi(kind: PracticeTestKind) {
   const base = (courseId: string) => testBase(courseId, kind);
   const attempt = (courseId: string, id: string) => `${base(courseId)}/attempts/${encodeURIComponent(id)}`;
   const question = (courseId: string, id: string, questionId: string) => `${attempt(courseId, id)}/questions/${encodeURIComponent(questionId)}`;
@@ -109,7 +114,11 @@ function createAttemptApi(kind: TestKind) {
 
 const mockAttempts = createAttemptApi("mock");
 const pyqAttempts = createAttemptApi("pyq");
-export const getTestApi = (kind: TestKind) => kind === "pyq" ? pyqAttempts : mockAttempts;
+export function getTestApi(kind: PracticeTestKind): typeof mockAttempts;
+export function getTestApi(kind: TestKind): typeof mockAttempts | typeof liveTestApi;
+export function getTestApi(kind: TestKind) {
+  return kind === "live" ? liveTestApi : kind === "pyq" ? pyqAttempts : mockAttempts;
+}
 
 export const mockTestApi = {
   ...mockAttempts,

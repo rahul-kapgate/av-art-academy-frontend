@@ -45,8 +45,20 @@ const nextConfig: NextConfig = {
       "/api/v1/checkout/:orderId",
       "/api/v1/checkout/:orderId/reconcile",
       "/api/v1/courses/:courseId/modules",
+      "/api/v1/me/courses/:courseId/live-tests",
+      "/api/v1/me/courses/:courseId/live-tests/:testId",
+      "/api/v1/me/courses/:courseId/live-tests/:testId/attempt",
+      "/api/v1/me/courses/:courseId/live-tests/:testId/attempt/questions/:questionId",
+      "/api/v1/me/courses/:courseId/live-tests/:testId/attempt/questions/:questionId/image",
+      "/api/v1/me/courses/:courseId/live-tests/:testId/attempt/submit",
+      "/api/v1/me/courses/:courseId/live-tests/:testId/attempt/result",
+      "/api/v1/me/courses/:courseId/live-tests/:testId/analysis",
+      "/api/v1/me/courses/:courseId/live-tests/:testId/leaderboard",
     ];
-    return paths.map((path) => ({ source: path, destination: `${api}${path}` }));
+    return paths.map((path) => ({
+      source: path,
+      destination: `${api}${path}`,
+    }));
   },
 
   partialPrefetching: true,
