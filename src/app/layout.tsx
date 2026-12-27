@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/src/lib/seo/config";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/src/features/auth/context/AuthProvider";
@@ -17,8 +18,7 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://artisticvickey.in";
+
 
 const description =
   "AV Art Academy provides MAH AAC CET online coaching, art and drawing courses, video lectures, mock tests, previous-year questions and expert guidance to help aspiring artists build their creative future.";

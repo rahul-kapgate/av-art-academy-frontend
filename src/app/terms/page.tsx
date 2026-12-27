@@ -1,3 +1,5 @@
+import { DEFAULT_IMAGE } from "@/src/lib/seo/config";
+import { SITE_URL } from "@/src/lib/seo/config";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -5,9 +7,7 @@ import Link from "next/link";
 import Header from "../landing/components/Header";
 import Footer from "../landing/components/Footer";
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://artisticvickey.in"
-).replace(/\/$/, "");
+
 
 const EMAIL = "vikkitembhurne358@gmail.com";
 const PHONE = "+91 9325217691";
@@ -28,6 +28,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
+    images: [DEFAULT_IMAGE],
     title: "Terms of Use | AV Art Academy",
     description,
     url: "/terms",
@@ -37,6 +38,7 @@ export const metadata: Metadata = {
   },
 
   twitter: {
+    images: [DEFAULT_IMAGE],
     card: "summary",
     title: "Terms of Use | AV Art Academy",
     description,
@@ -672,7 +674,7 @@ export default function TermsPage() {
 
               <p>
                 Payment authorization, verification and transaction processing
-                are subject to the applicable payment provider's terms and
+                are subject to the applicable payment provider&apos;s terms and
                 supported payment methods.
               </p>
 

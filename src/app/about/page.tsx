@@ -1,3 +1,5 @@
+import { DEFAULT_IMAGE } from "@/src/lib/seo/config";
+import { SITE_URL } from "@/src/lib/seo/config";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -5,9 +7,7 @@ import Link from "next/link";
 import Header from "../landing/components/Header";
 import Footer from "../landing/components/Footer";
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://artisticvickey.in"
-).replace(/\/$/, "");
+
 
 const description =
   "Learn about AV Art Academy, founded by Vickey to help aspiring artists prepare for MAH AAC CET through art courses, video lessons, mock tests and practical guidance.";
@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
+    images: [DEFAULT_IMAGE],
     title: "About AV Art Academy | Learn, Create & Grow",
     description,
     url: "/about",
@@ -30,6 +31,7 @@ export const metadata: Metadata = {
   },
 
   twitter: {
+    images: [DEFAULT_IMAGE],
     card: "summary",
     title: "About AV Art Academy",
     description,
@@ -101,33 +103,6 @@ const benefits = [
   },
 ];
 
-const faqs = [
-  {
-    question: "What is AV Art Academy?",
-    answer:
-      "AV Art Academy is an online art education platform focused on MAH AAC CET preparation, creative skill development and practical learning resources for aspiring artists.",
-  },
-  {
-    question: "Who founded AV Art Academy?",
-    answer:
-      "AV Art Academy was founded by Vickey, an artist with an Applied Art background who shares drawing, design and entrance-exam preparation guidance.",
-  },
-  {
-    question: "What subjects can students learn?",
-    answer:
-      "Learning topics include perspective drawing, memory drawing, object drawing, still life, 2D design, colour theory, art awareness and exam practice.",
-  },
-  {
-    question: "Does AV Art Academy offer mock tests?",
-    answer:
-      "Yes. Students can explore mock test courses and previous-year question practice designed to support MAH AAC CET preparation.",
-  },
-  {
-    question: "Can students learn online?",
-    answer:
-      "Yes. AV Art Academy provides online learning resources, including video lessons, study material and practice-based content.",
-  },
-];
 
 function ArrowIcon() {
   return (
