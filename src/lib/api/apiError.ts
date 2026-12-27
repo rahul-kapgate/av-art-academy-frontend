@@ -7,7 +7,9 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public readonly status: number,
-    public readonly errors?: unknown
+    public readonly errors?: unknown,
+    public readonly code?: string,
+    public readonly data?: unknown
   ) {
     super(message);
     this.name = "ApiError";
@@ -36,7 +38,9 @@ export function normalizeApiError(
     return new ApiError(
       message,
       status,
-      data?.errors
+      data?.errors,
+      typeof data?.code === "string" ? data.code : undefined,
+      data?.data
     );
   }
 

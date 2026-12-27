@@ -14,6 +14,12 @@ export const securityApi = {
   logoutOthers(signal?: AbortSignal) {
     return apiRequest<SecurityOverview>({ method: "POST", url: "/me/security/sessions/revoke-others", requiresAuth: true, signal });
   },
+  requestDeletion(signal?: AbortSignal) {
+    return apiRequest<{ requestId: string; expiresAt: string }>({ method: "POST", url: "/auth/account-deletion/request", requiresAuth: true, signal });
+  },
+  verifyDeletion(requestId: string, otp: string, signal?: AbortSignal) {
+    return apiRequest<{ deletionScheduledAt: string; recoveryDays: number }>({ method: "POST", url: "/auth/account-deletion/verify", requiresAuth: true, data: { requestId, otp }, signal });
+  },
   logoutAll(signal?: AbortSignal) {
     return apiRequest<void>({ method: "POST", url: "/auth/logout/all", requiresAuth: true, signal }, true);
   },

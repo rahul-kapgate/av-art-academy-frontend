@@ -9,8 +9,9 @@ export const metadata: Metadata = {
 
 export default function MyAccountLayout({ children }: { children: React.ReactNode }) {
   return <>
-    <Header />
-    <main id="main-content" className="min-h-[70vh] bg-[#080D1D] text-white">{children}</main>
-    <Footer />
+    {/* `contents` keeps the header sticky while still allowing it to be hidden in print. */}
+    <div className="contents print:hidden"><Header /></div>
+    <main id="main-content" className="min-h-[70vh] bg-[#080D1D] text-white print:min-h-0 print:bg-white">{children}</main>
+    <div className="contents print:hidden"><Footer /></div>
   </>;
 }

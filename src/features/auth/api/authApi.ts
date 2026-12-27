@@ -5,6 +5,7 @@ import { getDeviceId } from "@/src/lib/device";
 import { authStorage } from "../utils/authStorage";
 
 import type {
+  AccountRecovery,
   AuthSession,
   LoginRequest,
   RegisterRequest,
@@ -57,6 +58,21 @@ function validateSession(session: AuthSession): AuthSession {
     accessTokenExpiresIn: session.accessTokenExpiresIn,
     sessionExpiresAt: session.sessionExpiresAt,
   };
+}
+
+/* =========================================
+   ACCOUNT RECOVERY
+========================================== */
+
+// Read the recovery details from a failed email or Google sign-in.
+export function getAccountRecovery(error: unknown): AccountRecovery | null {
+  if (!(error instanceof ApiError) || error.code !== "ACCOUNT_PENDING_DELETION") return null;
+
+  const data = error.data as Partial<AccountRecovery> | undefined;
+
+  if (typeof data?.recoveryToken !== "string" || typeof data.deletionScheduledAt !== "string") return null;
+
+  return { recoveryToken: data.recoveryToken, deletionScheduledAt: data.deletionScheduledAt };
 }
 
 /* =========================================
@@ -134,6 +150,21 @@ export const authApi = {
     });
 
     return validateSession(session);
+  },
+
+  /* =======================================
+     CANCEL ACCOUNT DELETION
+  ======================================= */
+
+  async cancelDeletion(recoveryToken: string): Promise<void> {
+    await apiRequest<void>(
+      {
+        method: "POST",
+        url: "/auth/account-deletion/cancel",
+        data: { recoveryToken },
+      },
+      true,
+    );
   },
 
   /* =======================================

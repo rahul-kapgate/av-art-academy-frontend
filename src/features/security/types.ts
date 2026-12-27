@@ -9,5 +9,6 @@ export interface DeviceSession {
 export interface SecurityOverview {
   canChangePassword: boolean;
   passwordChangedAt: string | null;
+  deletionRecoveryDays: number;
   sessions: DeviceSession[];
 }

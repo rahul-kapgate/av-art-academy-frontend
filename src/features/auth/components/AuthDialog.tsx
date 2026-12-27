@@ -12,12 +12,14 @@ import {
   type ReactNode,
 } from "react";
 
-import { authApi, AuthApiError } from "../api/authApi";
+import { authApi, AuthApiError, getAccountRecovery } from "../api/authApi";
 
 import GoogleSignIn from "./GoogleSignIn";
 import ForgotPasswordForm from "./ForgotPasswordForm";
+import RecoverAccount from "./RecoverAccount";
 
 import type {
+  AccountRecovery,
   AuthMode,
   AuthStep,
   AuthSession,
@@ -298,18 +300,28 @@ export default function AuthDialog({
 
   const [busy, setBusy] = useState(false);
 
+  // Reusing one ID can hide a new error while the previous toast is closing.
+  const errorToastRef = useRef<string | number | null>(null);
+
   function showError(message: string) {
-    toast.error(message, {
+    clearError();
+
+    errorToastRef.current = toast.error(message, {
       toasterId: "auth-toaster",
-      id: "auth-error",
     });
   }
 
   function clearError() {
-    toast.dismiss("auth-error");
+    if (errorToastRef.current !== null) {
+      toast.dismiss(errorToastRef.current);
+
+      errorToastRef.current = null;
+    }
   }
 
   const [notice, setNotice] = useState("");
+
+  const [recovery, setRecovery] = useState<AccountRecovery | null>(null);
 
   /* =========================================
      OPEN NATIVE DIALOG
@@ -418,6 +430,8 @@ export default function AuthDialog({
       setChallenge(null);
     }
 
+    setRecovery(null);
+
     setStep(nextStep);
   }
 
@@ -425,6 +439,47 @@ export default function AuthDialog({
     if (!requestInProgressRef.current) {
       onClose();
     }
+  }
+
+  /* =========================================
+     SIGN IN OR OFFER RECOVERY
+  ========================================== */
+
+  async function signIn(request: () => Promise<AuthSession>) {
+    try {
+      onAuthenticated(await request());
+    } catch (error) {
+      const details = getAccountRecovery(error);
+
+      if (!details) throw error;
+
+      setNotice("");
+      setRecovery(details);
+      setStep("recover");
+    }
+  }
+
+  function handleRecover() {
+    if (!recovery) return;
+
+    void runRequest(async () => {
+      try {
+        await authApi.cancelDeletion(recovery.recoveryToken);
+      } catch (error) {
+        // The recovery token is short-lived. Signing in again issues a new one.
+        if (error instanceof AuthApiError && (error.status === 401 || error.status === 409)) {
+          setRecovery(null);
+          setStep("login");
+          throw new AuthApiError("Recovery has expired. Sign in again to continue.", error.status);
+        }
+
+        throw error;
+      }
+
+      setRecovery(null);
+      setStep("login");
+      setNotice("Your account has been recovered. Sign in to continue.");
+    });
   }
 
   /* =========================================
@@ -440,12 +495,12 @@ export default function AuthDialog({
     const password = String(formData.get("password") ?? "");
 
     void runRequest(async () => {
-      const session = await authApi.login({
-        email: loginEmail,
-        password,
-      });
-
-      onAuthenticated(session);
+      await signIn(() =>
+        authApi.login({
+          email: loginEmail,
+          password,
+        }),
+      );
     });
   }
 
@@ -614,9 +669,7 @@ export default function AuthDialog({
   ========================================== */
   function handleGoogle(idToken: string) {
     void runRequest(async () => {
-      const session = await authApi.google(idToken);
-
-      onAuthenticated(session);
+      await signIn(() => authApi.google(idToken));
     });
   }
 
@@ -775,7 +828,9 @@ export default function AuthDialog({
                 ? "Create your account"
                 : step === "forgot"
                   ? "Forgot your password?"
-                  : "Verify your email"}
+                  : step === "recover"
+                    ? "Recover your account?"
+                    : "Verify your email"}
           </h2>
 
           <p
@@ -789,7 +844,9 @@ export default function AuthDialog({
               ? "Sign in to continue your creative journey."
               : step === "signup"
                 ? "Start learning with AV Art Academy."
-                : "Enter the 6-digit verification code sent to your email."}
+                : step === "recover"
+                  ? "This account is scheduled for deletion."
+                  : "Enter the 6-digit verification code sent to your email."}
           </p>
 
           {step === "verify" && (
@@ -848,6 +905,18 @@ export default function AuthDialog({
               </div>
             </div>
           )}
+
+        {/* =====================================
+            RECOVER ACCOUNT
+        ====================================== */}
+        {step === "recover" && recovery && (
+          <RecoverAccount
+            deletionScheduledAt={recovery.deletionScheduledAt}
+            busy={busy}
+            onRecover={handleRecover}
+            onCancel={requestClose}
+          />
+        )}
 
         {/* =====================================
             LOGIN FORM

@@ -40,7 +40,8 @@ export default function ProfileDetails({ initial, onEmailChanged }: { initial: S
       if (!controller.signal.aborted) setFeedback({ section, type: "error", text: getApiErrorMessage(error) });
     } finally {
       if (request.current === controller) request.current = null;
-      if (!controller.signal.aborted) setBusy(false);
+      // Also after an abort: Next.js can keep this page hidden and show it again.
+      setBusy(false);
     }
   }
   function save(section: Section, text: string, action: (signal: AbortSignal) => Promise<StudentProfile>) {

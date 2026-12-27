@@ -3,13 +3,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import AccountShell from "@/src/features/account/components/AccountShell";
 import { LoadingState, Message, panelClass, secondaryButton } from "@/src/features/enrollment/components/EnrollmentUI";
+import { formatDate } from "@/src/features/enrollment/utils/checkout";
 import { getApiErrorMessage } from "@/src/lib/api/apiError";
 import { securityApi } from "../api/securityApi";
 import type { SecurityOverview } from "../types";
+import DeleteAccountSection from "./DeleteAccountSection";
 import DeviceList from "./DeviceList";
 import PasswordSection from "./PasswordSection";
 
-type Area = "password" | "devices";
+type Area = "password" | "devices" | "deletion";
 
 export default function AccountSecurity() {
   return <AccountShell active="/my-account/security" description="Manage your password and signed-in devices.">
@@ -45,7 +47,8 @@ function SecurityContent({ onSignedOut }: { onSignedOut: (notice: ReactNode) => 
       if (!controller.signal.aborted) setFeedback({ area, type: "error", text: getApiErrorMessage(error) });
     } finally {
       if (request.current === controller) request.current = null;
-      if (!controller.signal.aborted) setBusy("");
+      // Also after an abort: Next.js can keep this page hidden and show it again.
+      setBusy("");
     }
   }
   function updateDevices(id: string, text: string, action: (signal: AbortSignal) => Promise<SecurityOverview>) {
@@ -76,6 +79,16 @@ function SecurityContent({ onSignedOut }: { onSignedOut: (notice: ReactNode) => 
       onLogoutAll={() => void run("devices", "all", async signal => {
         await securityApi.logoutAll(signal);
         if (!signal.aborted) onSignedOut("You were signed out on all devices.");
+      })} />
+    <DeleteAccountSection recoveryDays={current.overview.deletionRecoveryDays} busy={busy} message={message("deletion")} onReset={() => setFeedback(null)}
+      onSendCode={async () => {
+        let requestId: string | undefined;
+        await run("deletion", "deletion-code", async signal => { requestId = (await securityApi.requestDeletion(signal)).requestId; });
+        return requestId;
+      }}
+      onConfirm={(requestId, otp) => void run("deletion", "deletion", async signal => {
+        const result = await securityApi.verifyDeletion(requestId, otp, signal);
+        if (!signal.aborted) onSignedOut(`Your account is scheduled for deletion after ${formatDate(result.deletionScheduledAt)}. To keep it, sign in before then and choose to recover it.`);
       })} />
   </div>;
 }

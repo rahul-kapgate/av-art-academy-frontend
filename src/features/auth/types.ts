@@ -1,6 +1,12 @@
 export type AuthMode = "login" | "signup";
 
-export type AuthStep = AuthMode | "verify" | "forgot";
+export type AuthStep = AuthMode | "verify" | "forgot" | "recover";
+
+// Returned with a 409 when a signed-in account is scheduled for deletion.
+export interface AccountRecovery {
+  deletionScheduledAt: string;
+  recoveryToken: string;
+}
 
 export interface AuthUser {
   id?: string;

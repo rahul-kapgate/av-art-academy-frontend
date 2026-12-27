@@ -8,4 +8,6 @@ export interface ApiErrorResponse {
   success: false;
   message?: string;
   errors?: unknown;
+  code?: string;
+  data?: unknown;
 }
