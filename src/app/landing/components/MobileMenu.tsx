@@ -128,10 +128,10 @@ function MobileMenu({ links }: MobileMenuProps) {
         {/* Logged-in user avatar */}
         {!isInitializing && isAuthenticated && (
           <Link
-            href="/profile"
+            href="/my-account"
             onClick={closeMenu}
             aria-label={`View profile for ${displayName}`}
-            title="My Profile"
+            title="My Account"
             className="
               flex h-10 w-10 shrink-0
               items-center justify-center
@@ -290,7 +290,7 @@ function MobileMenu({ links }: MobileMenuProps) {
                 >
                   {/* Profile link */}
                   <Link
-                    href="/profile"
+                    href="/my-account"
                     onClick={closeMenu}
                     className="
                       flex min-w-0

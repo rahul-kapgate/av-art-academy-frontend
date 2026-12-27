@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import { getApiErrorMessage } from "@/src/lib/api/apiError";
-import { useCourseEnrollment } from "@/src/features/enrollment/hooks/useCourseEnrollment";
 import { enrollmentApi } from "@/src/features/enrollment/api/enrollmentApi";
-import { checkoutHref, pendingPurchase } from "@/src/features/enrollment/utils/checkout";
+import { checkoutHref, learningHref, pendingPurchase } from "@/src/features/enrollment/utils/checkout";
 import { LoadingState, Message, primaryButton, secondaryButton } from "@/src/features/enrollment/components/EnrollmentUI";
+import { useCoursePageEnrollment } from "./CourseEnrollmentProvider";
 
 interface Props {
   courseId: string;
@@ -16,20 +15,9 @@ interface Props {
   isFree: boolean;
 }
 
-export default function CourseEnrollmentAction(props: Props) {
-  const { isInitializing, user, openAuth } = useAuth();
-  if (isInitializing) return <LoadingState />;
-  if (!user?.id) {
-    return <button type="button" onClick={() => openAuth("login")} className={`${primaryButton} w-full`}>
-      {props.isFree ? "Sign In to Get Started" : "Sign In to Enroll"} →
-    </button>;
-  }
-  return <SignedInAction key={`${user.id}:${props.courseId}`} {...props} />;
-}
-
-function SignedInAction({ courseId, slug, isFree }: Props) {
-  const router = useRouter();
-  const { result, reload } = useCourseEnrollment(courseId);
+export default function CourseEnrollmentAction({ courseId, slug, isFree }: Props) {
+  const { openAuth } = useAuth();
+  const { result, reload } = useCoursePageEnrollment();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const lock = useRef(false);
@@ -45,10 +33,8 @@ function SignedInAction({ courseId, slug, isFree }: Props) {
     setBusy(true);
     setMessage("");
     try {
-      const data = await enrollmentApi.enrollFree(courseId);
-      if (!mounted.current) return;
-      if (data.enrollment.accessStatus === "active") router.push("/my-courses");
-      else reload();
+      await enrollmentApi.enrollFree(courseId);
+      if (mounted.current) reload();
     } catch (error) {
       if (mounted.current) {
         setMessage(getApiErrorMessage(error));
@@ -61,22 +47,23 @@ function SignedInAction({ courseId, slug, isFree }: Props) {
   }
 
   if (result.status === "loading") return <LoadingState />;
-  if (result.status === "error") return <div className="space-y-2">
+  if (result.status === "error") return <div className="space-y-3">
     <Message type="error">{getApiErrorMessage(result.error)}</Message>
     <button type="button" className={`${secondaryButton} w-full`} onClick={reload}>Retry</button>
   </div>;
+  if (result.status === "guest") return <button type="button" onClick={() => openAuth("login")} className={`${primaryButton} w-full`}>
+    {isFree ? "Sign In to Get Started" : "Sign In to Enroll"} →
+  </button>;
 
   const enrollment = result.enrollment;
   if (enrollment) {
     if (pendingPurchase(enrollment)) {
       return <Link className={`${primaryButton} w-full`} href={checkoutHref(slug)}>Resume checkout →</Link>;
     }
-    return <div className="space-y-2">
-      <Link className={`${primaryButton} w-full`} href="/my-courses">
-        {enrollment.accessStatus === "active" ? "View My Courses" : "View Enrollment"}
-      </Link>
-      {enrollment.accessStatus !== "active" && <p className="text-xs text-slate-300">Access is {enrollment.accessStatus}. Check your enrollment for details.</p>}
-    </div>;
+    const active = enrollment.accessStatus === "active" && enrollment.course.status === "published";
+    return <Link className={`${primaryButton} w-full`} href={active ? learningHref(slug) : "/my-courses"}>
+      {active ? "Access Course →" : "View Enrollment →"}
+    </Link>;
   }
 
   if (!isFree) return <Link className={`${primaryButton} w-full`} href={checkoutHref(slug)}>Enroll Now →</Link>;

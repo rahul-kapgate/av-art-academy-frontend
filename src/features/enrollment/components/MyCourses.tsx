@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, BookOpen, CalendarDays, ChevronDown, Clock, RefreshCw } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, Clock, LockKeyhole, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import { getApiErrorMessage } from "@/src/lib/api/apiError";
 import { enrollmentApi } from "../api/enrollmentApi";
-import type { AccessStatus, Enrollment, EnrollmentOrder, EnrollmentPage } from "../types";
-import { checkoutHref, courseHref, formatDate, formatPaise, formatStatus, pendingPurchase } from "../utils/checkout";
+import type { AccessStatus, Enrollment, EnrollmentPage } from "../types";
+import { checkoutHref, learningHref, formatDate, pendingPurchase } from "../utils/checkout";
 import { LoadingState, Message, panelClass, primaryButton, secondaryButton, StatusBadge } from "./EnrollmentUI";
 
 export default function MyCourses() {
@@ -101,7 +101,7 @@ function StudentEnrollments() {
           <Link href="/courses" className={primaryButton}>Browse courses</Link>}
       </div> : <>
         <p className="text-sm text-slate-400">{data.pagination.total} {data.pagination.total === 1 ? "course" : "courses"}{status ? " matching" : " enrolled"}</p>
-        <div className={`mx-auto grid w-full items-start gap-5 ${data.enrollments.length === 1 ? "max-w-md grid-cols-1" : data.enrollments.length === 2 ? "max-w-4xl grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"}`}>
+        <div className="grid w-full grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {data.enrollments.map(enrollment => <EnrollmentCard key={enrollment.id} enrollment={enrollment} />)}
         </div>
       </>}
@@ -128,101 +128,63 @@ function CourseThumbnail({ thumbnailUrl, title }: { thumbnailUrl: string | null;
     /> : <div className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-[#172554] via-[#101a34] to-[#12445b]">
       <BookOpen aria-hidden="true" className="size-14 text-cyan-200/60" />
     </div>}
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 to-transparent" />
   </div>;
 }
 
 function EnrollmentCard({ enrollment }: { enrollment: Enrollment }) {
-  const order = enrollment.orders[0];
-  const hasPendingPurchase = !!pendingPurchase(enrollment);
-  const published = enrollment.course.status === "published";
-  const active = enrollment.accessStatus === "active";
-  const source = enrollment.source === "manual" ? "Admin enrollment" : enrollment.source === "purchase" ? "Online enrollment" : "Free enrollment";
+  const { accessStatus, course, enrolledAt, startsAt, expiresAt } = enrollment;
+  const published = course.status === "published";
+  const active = accessStatus === "active";
+  const canResumeCheckout = published && !!pendingPurchase(enrollment);
 
-  return <article className="group/card min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#10192f] shadow-lg shadow-black/10 transition-colors hover:border-cyan-400/30">
+  const action = !published
+    ? { href: "/contact", label: "Contact Support", primary: false }
+    : active
+      ? { href: learningHref(course.slug), label: "Access Course", primary: true }
+      : canResumeCheckout
+        ? { href: checkoutHref(course.slug), label: "Complete Enrollment", primary: true }
+        : { href: "/contact", label: "Contact Support", primary: false };
+
+  const accessLabel = accessStatus === "pending"
+    ? "Enrollment incomplete"
+    : accessStatus === "revoked"
+      ? "Course access revoked"
+      : accessStatus === "expired"
+        ? expiresAt ? `Expired on ${formatDate(expiresAt)}` : "Course access expired"
+        : !startsAt
+          ? "Access not started"
+          : expiresAt ? `Access until ${formatDate(expiresAt)}` : "Lifetime access";
+  const AccessIcon = accessStatus === "revoked" ? LockKeyhole : Clock;
+  const accessColor = accessStatus === "expired" || accessStatus === "revoked"
+    ? "text-red-300"
+    : "text-slate-300";
+
+  return <article className="group/card flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#10192f] shadow-lg shadow-black/10 transition-colors hover:border-cyan-400/30">
     <div className="relative">
-      <CourseThumbnail key={enrollment.course.thumbnailUrl ?? ""} thumbnailUrl={enrollment.course.thumbnailUrl} title={enrollment.course.title} />
-      <div className="absolute left-3 top-3 rounded-full border border-white/10 bg-[#080d1d]/95 shadow-sm">
-        <StatusBadge value={enrollment.accessStatus} />
+      <CourseThumbnail key={course.thumbnailUrl ?? ""} thumbnailUrl={course.thumbnailUrl} title={course.title} />
+      <div className="absolute left-3 top-3 rounded-full border border-white/10 bg-[#080d1d] shadow-sm">
+        {accessStatus === "revoked"
+          ? <span className="inline-flex rounded-full bg-slate-400/10 px-3 py-1 text-xs font-semibold text-slate-300">Revoked</span>
+          : <StatusBadge value={accessStatus} />}
       </div>
     </div>
-    <div className="space-y-5 p-4 sm:p-5">
-      <div className="space-y-3">
-        <h2 className="break-words text-lg font-semibold leading-snug tracking-tight text-white">{enrollment.course.title}</h2>
-        <p className="text-xs text-slate-400">{source}</p>
-        <div className="space-y-2 text-xs text-slate-300">
-          <p className="flex items-center gap-2"><CalendarDays aria-hidden="true" className="size-4 shrink-0 text-cyan-300" />
-            Enrolled {formatDate(enrollment.enrolledAt)}
-          </p>
-          <p className="flex items-center gap-2"><Clock aria-hidden="true" className="size-4 shrink-0 text-cyan-300" />
-            Access: {enrollment.startsAt ? (enrollment.expiresAt ? `Until ${formatDate(enrollment.expiresAt)}` : "Lifetime") : "Not started"}
-          </p>
-        </div>
+    <div className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
+      <h2 className="break-words text-lg font-semibold leading-snug tracking-tight text-white">{course.title}</h2>
+      <div className="space-y-2 text-sm">
+        <p className="flex items-center gap-2 text-slate-300">
+          <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-cyan-300" />
+          {accessStatus === "pending" ? "Requested" : "Enrolled"} {formatDate(enrolledAt)}
+        </p>
+        <p className={`flex items-center gap-2 ${accessColor}`}>
+          <AccessIcon aria-hidden="true" className={`size-4 shrink-0 ${accessStatus === "expired" || accessStatus === "revoked" ? "text-red-300" : "text-cyan-300"}`} />
+          {accessLabel}
+        </p>
+        {!published && <p className="text-xs text-slate-400">Course currently unavailable.</p>}
       </div>
-
-      {hasPendingPurchase && published ? <Link className={`${primaryButton} w-full gap-2`} href={checkoutHref(enrollment.course.slug)}>Resume checkout <ArrowRight aria-hidden="true" className="size-4" /></Link> :
-        published ? <Link className={`${active ? primaryButton : secondaryButton} w-full gap-2`} href={courseHref(enrollment.course.slug)}>View course details <ArrowRight aria-hidden="true" className="size-4" /></Link> : null}
-
-      {order && <details className="group/payment overflow-hidden rounded-xl border border-white/10 bg-[#080D1D]">
-        <summary className="flex cursor-pointer list-none items-center gap-2 p-3 focus-visible:outline-2 focus-visible:outline-cyan-400 [&::-webkit-details-marker]:hidden">
-          <span className="min-w-0 flex-1 text-sm font-semibold">Payment details</span>
-          <StatusBadge value={order.paymentStatus} />
-          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-slate-400 transition-transform group-open/payment:rotate-180" />
-        </summary>
-        <div className="space-y-3 border-t border-white/10 p-3">
-          <OrderSummary order={order} />
-          {enrollment.orders.length > 1 && <details className="rounded-lg border border-white/10 p-3">
-            <summary className="cursor-pointer text-sm font-semibold text-cyan-300">Previous orders ({enrollment.orders.length - 1})</summary>
-            <div className="mt-3 space-y-3">{enrollment.orders.slice(1).map(previous => <OrderSummary key={previous.id} order={previous} />)}</div>
-          </details>}
-        </div>
-      </details>}
-      {order && Number(order.outstandingPaise) > 0 && <p className="rounded-lg border border-amber-400/15 bg-amber-400/5 px-3 py-2.5 text-xs leading-relaxed text-amber-200">
-        Outstanding: {formatPaise(order.outstandingPaise)}
-        {enrollment.source === "manual" && <> · Contact the academy to record your next installment or offline payment.</>}
-      </p>}
-      {!active && !hasPendingPurchase && <Link href="/contact" className="block text-sm text-cyan-300 hover:underline">Contact support about access</Link>}
-      {!published && (hasPendingPurchase || active) && <Link href="/contact" className="block text-sm text-cyan-300 hover:underline">
-        {hasPendingPurchase ? "Course unavailable. Contact support about your pending payment." : "Course unavailable. Contact support."}
-      </Link>}
+      <Link className={`${action.primary ? primaryButton : secondaryButton} mt-auto min-h-12 w-full gap-2`} href={action.href}>
+        {action.label}
+        {action.primary && <ArrowRight aria-hidden="true" className="size-4" />}
+      </Link>
     </div>
   </article>;
-}
-
-function OrderSummary({ order }: { order: EnrollmentOrder }) {
-  return <div className="min-w-0 space-y-3">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="text-sm font-semibold">Payment summary</h3>
-      <StatusBadge value={order.paymentStatus} />
-    </div>
-    <dl className="space-y-2">
-      {[
-        { label: "Final price", value: order.finalAmountPaise },
-        { label: "Paid (net)", value: order.paidPaise },
-        { label: "Outstanding", value: order.outstandingPaise },
-      ].map(item => <div key={item.label} className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 rounded-lg border border-white/10 p-2.5">
-        <dt className="text-xs text-slate-400">{item.label}</dt><dd className="break-all text-sm font-semibold tabular-nums">{formatPaise(item.value)}</dd>
-      </div>)}
-    </dl>
-    {order.couponCodeSnapshot && <p className="text-xs text-emerald-300">Coupon: {order.couponCodeSnapshot} · Saved {formatPaise(order.couponDiscountPaise)}</p>}
-    {Number(order.refundedPaise) > 0 && <p className="text-sm text-slate-300">Refunded: {formatPaise(order.refundedPaise)}</p>}
-    {Number(order.overpaidPaise) > 0 && <p className="text-sm text-slate-300">Overpaid: {formatPaise(order.overpaidPaise)}. Contact support.</p>}
-    {order.installments.length > 0 && <div className="space-y-2">
-      <h4 className="text-sm font-semibold">Installment schedule (IST)</h4>
-      <div className="grid gap-2">
-        {order.installments.map(item => <div key={item.id} className="space-y-2 rounded-lg border border-white/10 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-medium">Installment {item.installmentNumber}</p>
-            <StatusBadge value={item.overdue ? "overdue" : item.status} />
-          </div>
-          <p className="text-sm text-slate-300">Due {formatDate(item.dueDate)}</p>
-          <dl className="grid grid-cols-2 gap-2 break-words text-xs">
-            <div><dt className="text-xs text-slate-400">Amount</dt><dd>{formatPaise(item.amountPaise)}</dd></div>
-            <div><dt className="text-xs text-slate-400">Remaining</dt><dd>{formatPaise(item.outstandingPaise)}</dd></div>
-          </dl>
-        </div>)}
-      </div>
-    </div>}
-    <p className="break-all text-xs text-slate-400">Order: {order.id} · {formatStatus(order.collectionMode)}</p>
-  </div>;
 }

@@ -216,3 +216,32 @@ export async function apiRequest<T>(
     throw normalizeApiError(error);
   }
 }
+
+
+// Binary endpoints reuse the same authenticated Axios client and refresh flow.
+export async function apiBlobRequest(config: ApiRequestConfig): Promise<Blob> {
+  try {
+    const request: ApiRequestConfig = {
+      ...config, requiresAuth: true, responseType: "blob",
+      headers: { ...config.headers, Accept: "application/pdf, image/jpeg, image/png, image/webp" },
+    };
+    const response = await apiClient.request<Blob>(request);
+    if (!(response.data instanceof Blob) || !response.data.size ||
+      !["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(response.data.type)) {
+      throw new ApiError("Invalid resource file received.", 502);
+    }
+    return response.data;
+  } catch (error) {
+    if (axios.isCancel(error)) throw error;
+    // Error responses are JSON but Axios returns them as Blob in this request.
+    if (axios.isAxiosError(error) && error.response?.data instanceof Blob && error.response.data.size <= 65536) {
+      let message: string | undefined;
+      try {
+        const body = JSON.parse(await error.response.data.text());
+        if (typeof body.message === "string") message = body.message;
+      } catch { /* Use normal API error handling. */ }
+      if (message) throw new ApiError(message, error.response.status);
+    }
+    throw normalizeApiError(error);
+  }
+}

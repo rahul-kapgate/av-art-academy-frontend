@@ -35,7 +35,7 @@ export async function getCourseBySlug(
   }
 
   try {
-    const course = await apiRequest<CourseDetails>({
+    const course = await apiRequest<CourseDetails & { media: CourseDetails["media"] & { thumbnailUrl?: string | null; bannerUrl?: string | null }; whatsappContact?: string | null }>({
       method: "GET",
 
       baseURL:
@@ -63,7 +63,17 @@ export async function getCourseBySlug(
       );
     }
 
-    return course;
+    // Normalize the API's URL fields while retaining compatibility with earlier
+    // path-named responses. Never pass an old public contact to the browser.
+    const { whatsappContact: _privateContact, ...publicCourse } = course;
+    void _privateContact;
+    return {
+      ...publicCourse,
+      media: {
+        thumbnailPath: course.media.thumbnailUrl ?? course.media.thumbnailPath ?? null,
+        bannerPath: course.media.bannerUrl ?? course.media.bannerPath ?? null,
+      },
+    };
   } catch (error) {
     // Return null only when the course doesn't exist
     // or is not publicly available.

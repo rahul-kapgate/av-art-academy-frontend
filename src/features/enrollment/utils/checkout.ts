@@ -20,6 +20,9 @@ export function formatStatus(value: string): string {
 export function courseHref(slug: string): string {
   return `/courses/${encodeURIComponent(slug)}`;
 }
+export function learningHref(slug: string): string {
+  return `/my-courses/${encodeURIComponent(slug)}`;
+}
 export function checkoutHref(slug: string): string {
   return `${courseHref(slug)}/checkout`;
 }

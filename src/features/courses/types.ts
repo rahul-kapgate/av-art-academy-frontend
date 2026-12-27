@@ -89,8 +89,6 @@ export interface CourseDetails {
   certificateAvailable: boolean;
   liveClassesAvailable: boolean;
 
-  whatsappContact: string | null;
-
   publishedAt: string | null;
 }
 
@@ -98,4 +96,26 @@ export interface CourseDetailsResponse {
   success: boolean;
   message?: string;
   data: CourseDetails;
+}
+
+
+export interface CourseModule {
+  moduleId: string;
+  slug: string;
+  name: string;
+  displayOrder: number;
+  metadata: {
+    resourceCount?: number;
+    questionCount?: number;
+    questionsPerTest?: number;
+    durationMinutes?: number;
+    paperCount?: number;
+    earliestYear?: number | null;
+    latestYear?: number | null;
+    minDurationMinutes?: number | null;
+    maxDurationMinutes?: number | null;
+    sectionCount?: number;
+    lectureCount?: number;
+    totalDurationSeconds?: number | null;
+  } | null;
 }

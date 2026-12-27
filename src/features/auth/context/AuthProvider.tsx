@@ -56,6 +56,11 @@ interface AuthContextValue {
   ) => Promise<string | null>;
 
   logout: () => Promise<void>;
+
+  updateProfileName: (id: string, name: string) => void;
+
+  // Clear this browser after the backend has already revoked every session.
+  endSession: (id: string) => void;
 }
 
 const AuthContext =
@@ -133,6 +138,16 @@ export function AuthProvider({
     [],
   );
 
+  // Update the cached display name without replacing tokens or extending expiry.
+  const updateProfileName = useCallback((id: string, name: string) => {
+    const current = sessionRef.current;
+    if (loggingOutRef.current || !current || current.user.id !== id || current.user.name === name) return;
+    const updated = { ...current, user: { ...current.user, name } };
+    sessionRef.current = updated;
+    authStorage.setSession(updated);
+    setUser(updated.user);
+  }, []);
+
   /* =======================================
      CLEAR AUTH SESSION
   ======================================== */
@@ -144,6 +159,10 @@ export function AuthProvider({
 
     setUser(null);
   }, []);
+
+  const endSession = useCallback((id: string) => {
+    if (sessionRef.current?.user.id === id) clearSession();
+  }, [clearSession]);
 
   /* =======================================
      REFRESH ACCESS TOKEN
@@ -160,8 +179,8 @@ export function AuthProvider({
       return Promise.resolve(null);
     }
 
-    const currentUser =
-      sessionRef.current.user;
+    const previous = sessionRef.current;
+    const currentUser = previous.user;
 
     const promise = (async () => {
       try {
@@ -170,7 +189,15 @@ export function AuthProvider({
 
         // Save the new access token,
         // expiry and user information.
-        setAuthSession(session);
+        const latest = sessionRef.current;
+        // Ignore a refresh response for a session that was replaced while it ran.
+        if (!latest || latest.user.id !== currentUser.id || latest.accessToken !== previous.accessToken) {
+          return latest?.user.id === currentUser.id ? latest : null;
+        }
+        // A profile update may have completed during refresh. Preserve that name.
+        setAuthSession(latest.user.name !== currentUser.name
+          ? { ...session, user: { ...session.user, name: latest.user.name } }
+          : session);
 
         return sessionRef.current;
       } catch (error) {
@@ -183,7 +210,8 @@ export function AuthProvider({
             error.status === 403
           )
         ) {
-          clearSession();
+          const latest = sessionRef.current;
+          if (latest && latest.user.id === currentUser.id && latest.accessToken === previous.accessToken) clearSession();
 
           return null;
         }
@@ -380,6 +408,10 @@ export function AuthProvider({
         getAccessToken,
 
         logout,
+
+        updateProfileName,
+
+        endSession,
       }}
     >
       {children}
