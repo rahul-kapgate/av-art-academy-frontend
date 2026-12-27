@@ -1,9 +1,6 @@
-import React from 'react'
+import { redirect } from "next/navigation";
 
-function Profile() {
-  return (
-    <div>user profile</div>
-  )
+// Preserve old bookmarks and links.
+export default function ProfilePage() {
+  redirect("/my-account/profile");
 }
-    
-export default Profile

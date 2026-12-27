@@ -36,6 +36,7 @@ const nextConfig: NextConfig = {
       "/api/v1/me/courses/:courseId/video-lessons/lectures/:lectureId/progress",
       "/api/v1/me/courses/:courseId/video-lessons/lectures/:lectureId/thumbnail",
       "/api/v1/auth/:path*",
+      "/api/v1/me/profile",
       "/api/v1/me/enrollments",
       "/api/v1/me/enrollments/:courseId",
       "/api/v1/courses/:courseId/enroll",
