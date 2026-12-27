@@ -58,6 +58,9 @@ interface AuthContextValue {
   logout: () => Promise<void>;
 
   updateProfileName: (id: string, name: string) => void;
+
+  // Clear this browser after the backend has already revoked every session.
+  endSession: (id: string) => void;
 }
 
 const AuthContext =
@@ -156,6 +159,10 @@ export function AuthProvider({
 
     setUser(null);
   }, []);
+
+  const endSession = useCallback((id: string) => {
+    if (sessionRef.current?.user.id === id) clearSession();
+  }, [clearSession]);
 
   /* =======================================
      REFRESH ACCESS TOKEN
@@ -403,6 +410,8 @@ export function AuthProvider({
         logout,
 
         updateProfileName,
+
+        endSession,
       }}
     >
       {children}
