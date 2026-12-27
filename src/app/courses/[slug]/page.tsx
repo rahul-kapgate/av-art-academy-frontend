@@ -1,3 +1,5 @@
+import { absoluteUrl, coursePath, DEFAULT_IMAGE, SITE_URL } from "@/src/lib/seo/config";
+import { JsonLd, breadcrumbs } from "@/src/lib/seo/structured-data";
 import type { Metadata } from "next";
 
 import Link from "next/link";
@@ -46,9 +48,9 @@ export async function generateMetadata({
     };
   }
 
-  const canonicalPath = `/courses/${encodeURIComponent(course.slug)}`;
+  const canonicalPath = coursePath(course.slug);
 
-  const image = course.media.bannerPath || course.media.thumbnailPath;
+  const image = course.media.bannerPath || course.media.thumbnailPath || DEFAULT_IMAGE;
 
   return {
     title: course.title,
@@ -279,6 +281,22 @@ export default async function CourseDetailsPage({ params }: CoursePageProps) {
 
   return (
     <>
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "Course",
+        name: course.title,
+        description: course.shortDescription,
+        url: absoluteUrl(coursePath(course.slug)),
+        provider: { "@id": `${SITE_URL}/#organization`, "@type": "EducationalOrganization", name: "AV Art Academy", url: SITE_URL },
+        ...(course.media.bannerPath || course.media.thumbnailPath ? {
+          image: absoluteUrl((course.media.bannerPath || course.media.thumbnailPath)!),
+        } : {}),
+      }} />
+      <JsonLd data={breadcrumbs([
+        { name: "Home", path: "/" },
+        { name: "Courses", path: "/courses" },
+        { name: course.title, path: coursePath(course.slug) },
+      ])} />
       <Header />
 
       <main id="main-content" className="min-h-screen bg-[#080D1D]">

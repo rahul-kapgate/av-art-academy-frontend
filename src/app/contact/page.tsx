@@ -1,3 +1,5 @@
+import { DEFAULT_IMAGE } from "@/src/lib/seo/config";
+import { SITE_URL } from "@/src/lib/seo/config";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -5,10 +7,6 @@ import Link from "next/link";
 import Header from "../landing/components/Header";
 import Footer from "../landing/components/Footer";
 import ContactForm from "./ContactForm";
-
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://artisticvickey.in"
-).replace(/\/$/, "");
 
 const EMAIL = "vikkitembhurne358@gmail.com";
 const PHONE = "+91 9325217691";
@@ -29,6 +27,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
+    images: [DEFAULT_IMAGE],
     title: "Contact AV Art Academy | Courses & Admissions",
     description,
     url: "/contact",
@@ -38,6 +37,7 @@ export const metadata: Metadata = {
   },
 
   twitter: {
+    images: [DEFAULT_IMAGE],
     card: "summary",
     title: "Contact AV Art Academy",
     description,
@@ -332,7 +332,7 @@ export default function ContactPage() {
                 "
               >
                 Have a Question?
-                <span className="block text-cyan-400">Let's Connect.</span>
+                <span className="block text-cyan-400">Let&apos;s Connect.</span>
               </h1>
 
               <p
@@ -342,9 +342,9 @@ export default function ContactPage() {
                   sm:text-lg
                 "
               >
-                Whether you're exploring MAH AAC CET coaching, need help
-                choosing a course, or have a question about enrollment, we'd
-                love to hear from you.
+                Whether you&apos;re exploring MAH AAC CET coaching, need help
+                choosing a course, or have a question about enrollment,
+                we&apos;d love to hear from you.
               </p>
 
               <div className="mt-9 flex flex-wrap justify-center gap-4">
@@ -477,7 +477,7 @@ export default function ContactPage() {
                   sm:text-4xl
                 "
               >
-                Let's Talk About
+                Let&apos;s Talk About
                 <span className="block text-cyan-400">
                   Your Creative Journey.
                 </span>
@@ -513,7 +513,7 @@ export default function ContactPage() {
                 <p className="font-semibold text-cyan-300">Here to Help</p>
 
                 <p className="mt-3 text-sm leading-7 text-slate-400">
-                  Whether you're just getting started with drawing or preparing
+                  Whether you&apos;re just getting started with drawing or preparing
                   for an art entrance examination, you can ask questions before
                   choosing a course.
                 </p>

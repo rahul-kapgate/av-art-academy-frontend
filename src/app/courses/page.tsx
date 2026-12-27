@@ -1,3 +1,4 @@
+import { DEFAULT_IMAGE } from "@/src/lib/seo/config";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
+    images: [DEFAULT_IMAGE],
     title: "Explore Art Courses | AV Art Academy",
 
     description,
@@ -35,6 +37,7 @@ export const metadata: Metadata = {
   },
 
   twitter: {
+    images: [DEFAULT_IMAGE],
     card: "summary",
 
     title: "Explore Art Courses | AV Art Academy",

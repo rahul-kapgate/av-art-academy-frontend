@@ -1,3 +1,5 @@
+import { DEFAULT_IMAGE } from "@/src/lib/seo/config";
+import { SITE_URL } from "@/src/lib/seo/config";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -5,9 +7,7 @@ import Link from "next/link";
 import Header from "../landing/components/Header";
 import Footer from "../landing/components/Footer";
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://artisticvickey.in"
-).replace(/\/$/, "");
+
 
 const EMAIL = "vikkitembhurne358@gmail.com";
 const PHONE = "+91 9325217691";
@@ -53,6 +53,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
+    images: [DEFAULT_IMAGE],
     title: "Refund & Cancellation Policy | AV Art Academy",
     description,
     url: "/refund-policy",
@@ -62,6 +63,7 @@ export const metadata: Metadata = {
   },
 
   twitter: {
+    images: [DEFAULT_IMAGE],
     card: "summary",
     title: "Refund Policy | AV Art Academy",
     description,
