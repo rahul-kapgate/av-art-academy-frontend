@@ -10,6 +10,7 @@ import Loading from "../loading";
 import { absoluteUrl, DEFAULT_IMAGE, SITE_NAME, SITE_URL } from "@/src/lib/seo/config";
 import { JsonLd, breadcrumbs } from "@/src/lib/seo/structured-data";
 import { BlogArticleAnalytics, BlogCourseLink } from "@/src/features/blog/BlogAnalytics";
+import { BlogShare } from "@/src/features/blog/BlogShare";
 import { blogPosting, isoDate } from "@/src/features/blog/seo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -64,6 +65,9 @@ async function Article({ params }: Props) {
           <span className="font-medium text-slate-200">{blog.authorName}</span>
           <time dateTime={blog.publishedAt}>{formatBlogDate(blog.publishedAt)}</time>
           <span>{readingMinutes(blog.contentMarkdown)} min read</span>
+          <div className="flex w-full sm:ml-auto sm:w-auto">
+            <BlogShare title={blog.title} canonicalUrl={absoluteUrl(articleHref(blog.slug))} />
+          </div>
         </div>
         <div className="my-7 overflow-hidden rounded-2xl border border-white/10"><BlogCover url={blog.coverUrl} alt={blog.coverAlt || blog.title} priority /></div>
         {headings.length > 0 && <details className="mb-7 rounded-xl border border-white/10 bg-[#101A34] p-4 lg:hidden">
