@@ -710,9 +710,16 @@ export default function PrivacyPolicyPage() {
               </p>
               <p>
                 With your permission, we use Google Analytics to measure visits
-                to public website pages. Analytics is optional and can be
-                disabled at any time below. We do not intentionally send
-                student account details, examination responses or payment data
+                to public website pages, article engagement and recommended-course
+                clicks. If you follow a recommended course link and complete a paid
+                enrollment within the same browser tab, we may record a limited
+                conversion event when you next visit a public page. Optional
+                browser session storage retains the referral and a local
+                deduplication reference. Attribution is limited to 30 minutes
+                after the click or purchase and becomes ineligible when you
+                decline analytics. Analytics can be disabled at any time below.
+                We do not intentionally send student account details, examination
+                responses, order references, payment amounts, or payment credentials
                 to Google Analytics.
               </p>
 

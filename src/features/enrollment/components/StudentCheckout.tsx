@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { queueBlogPurchase } from "@/src/features/analytics/analytics";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import { ApiError, getApiErrorMessage } from "@/src/lib/api/apiError";
 import type { CourseDetails } from "@/src/features/courses/types";
@@ -182,6 +183,7 @@ function CheckoutSession({ course }: { course: CourseDetails }) {
     try {
       const data = await enrollmentApi.reconcile(existingOrderId);
       accept(data);
+      if (mounted.current) queueBlogPurchase(course.slug, data);
       if (mounted.current && canOpenCheckout(data)) setNotice("No captured payment was found. You can continue with the existing order.");
     } catch (reason) { fail(reason); }
     finally { finish(); }
@@ -211,7 +213,9 @@ function CheckoutSession({ course }: { course: CourseDetails }) {
               if (!isMatchingPayment(response, expected.checkout.order_id)) {
                 throw new Error("Payment response could not be validated.");
               }
-              accept(await enrollmentApi.verify(expected.orderId, response));
+              const verified = await enrollmentApi.verify(expected.orderId, response);
+              accept(verified);
+              if (mounted.current) queueBlogPurchase(course.slug, verified);
             } catch (reason) {
               fail(reason);
               if (mounted.current) setNotice("Payment may have completed. Check payment status before paying again.");

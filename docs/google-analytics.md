@@ -24,8 +24,11 @@ build with a valid measurement ID.
 
 ## Scope
 
-Page views only, including client-side navigation. No checkout, My Courses,
-account, exam or payment events are intentionally sent. Query strings and
+Manual public page views and optional blog events (see [Blog Analytics](blog-analytics.md)).
+No page views or tag activity are intentionally sent on checkout, My Courses,
+account or exam routes. A confirmed blog-referred paid enrollment can queue a
+limited conversion event on a later public visit, without order/payment
+identifiers or amounts. Query strings and
 fragments are excluded. Referrers are limited to the external origin on first entry or previously
 tracked public pages in the same browser session. Campaign query parameters
 are not included, reducing campaign attribution detail. GA may block tracking through a browser extension.
@@ -34,5 +37,4 @@ Localhost and Vercel preview hostnames do not send analytics.
 Changing the analytics preference does not affect login or enrollment.
 Do not add student emails, names, phone numbers, tokens, answers or payment
 credentials to tracking events. Confirm the updated privacy-policy wording
-before deploying. Checkout, signup and purchase event tracking are separate
-future work.
+before deploying. Full ecommerce revenue reporting and signup event tracking are separate future work.
