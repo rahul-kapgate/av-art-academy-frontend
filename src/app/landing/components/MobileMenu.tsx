@@ -106,7 +106,7 @@ function MobileMenu({ links }: MobileMenuProps) {
   }
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       {/* =====================================
           MOBILE HEADER ACTIONS
       ====================================== */}

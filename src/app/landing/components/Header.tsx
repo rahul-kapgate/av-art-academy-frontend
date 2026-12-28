@@ -7,6 +7,7 @@ import AuthButton from "@/src/features/auth/components/AuthButton";
 const navLinks = [
   { label: "Courses", href: "/courses" },
   { label: "My Courses", href: "/my-courses" },
+  { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
   { label: "Contact Us", href: "/contact" },
   { label: "Reviews", href: "/#reviews" },
@@ -94,7 +95,7 @@ function Header() {
           aria-label="Main navigation"
           className="
             hidden items-center
-            gap-3 lg:flex xl:gap-5
+            gap-3 xl:flex xl:gap-4
           "
         >
           {navLinks.map((link) => (
@@ -119,7 +120,7 @@ function Header() {
         </nav>
 
         {/* Desktop Login / Profile */}
-        <div className="hidden shrink-0 items-center lg:flex">
+        <div className="hidden shrink-0 items-center xl:flex">
           <AuthButton
             mode="login"
             showSession
@@ -138,7 +139,7 @@ function Header() {
         </div>
 
         {/* Mobile Avatar + Hamburger Menu */}
-        <div className="shrink-0 lg:hidden">
+        <div className="shrink-0 xl:hidden">
           <MobileMenu links={navLinks} />
         </div>
       </div>

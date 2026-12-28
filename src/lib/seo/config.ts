@@ -4,7 +4,7 @@ export const SITE_URL = new URL(
 
 export const SITE_NAME = "AV Art Academy";
 export const DEFAULT_IMAGE = "/logo.jpeg";
-export const PUBLIC_PATHS = ["/", "/about", "/contact", "/courses", "/privacy-policy", "/terms", "/refund-policy"] as const;
+export const PUBLIC_PATHS = ["/", "/about", "/contact", "/courses", "/blog", "/privacy-policy", "/terms", "/refund-policy"] as const;
 
 export function absoluteUrl(path: string): string {
   return new URL(path, SITE_URL).href;
