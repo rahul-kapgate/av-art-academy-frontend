@@ -148,3 +148,78 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* AV Art Academy landing hero orbit animation. Keep these global,
+   namespaced styles compatible with the Tailwind Turbopack CSS loader. */
+/* Transform/opacity-only motion keeps the radial layout stable and avoids
+   per-frame React renders. The logo and every subject label stay readable. */
+.av-hero-orbit {
+  --av-orbit-float-distance: -5px;
+}
+
+@container (min-width: 400px) {
+  .av-orbit-floating-icon {
+    --av-orbit-float-distance: -8px;
+  }
+}
+
+.av-orbit-glow {
+  animation: av-orbit-breathe 6s ease-in-out infinite;
+}
+
+.av-orbit-middle {
+  animation: av-orbit-rotate 64s linear infinite;
+}
+
+.av-orbit-outer-dots {
+  transform: rotate(-24deg);
+  animation: av-orbit-turn-outer 24s linear infinite;
+}
+
+.av-orbit-inner-dot {
+  transform: rotate(72deg);
+  animation: av-orbit-turn-inner 31s linear infinite;
+}
+
+.av-orbit-logo-ring {
+  animation: av-orbit-ring-breath 5.5s ease-in-out infinite;
+}
+
+.av-orbit-floating-icon {
+  animation: av-orbit-float 5.6s ease-in-out infinite;
+}
+
+@keyframes av-orbit-rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes av-orbit-turn-outer {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(336deg); }
+}
+
+@keyframes av-orbit-turn-inner {
+  from { transform: rotate(72deg); }
+  to { transform: rotate(-288deg); }
+}
+
+@keyframes av-orbit-breathe {
+  0%, 100% { opacity: 0.68; }
+  50% { opacity: 1; }
+}
+
+@keyframes av-orbit-ring-breath {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes av-orbit-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, var(--av-orbit-float-distance), 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .av-hero-orbit .av-orbit-animated {
+    animation: none;
+  }
+}

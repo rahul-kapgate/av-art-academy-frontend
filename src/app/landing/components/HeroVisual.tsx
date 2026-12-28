@@ -177,12 +177,12 @@ function SubjectIcon({ name }: { name: SubjectIconName }) {
 function HeroVisual() {
   return (
     <div
-      className="
-        relative mx-auto w-full
+      className={`
+        av-hero-orbit relative mx-auto w-full
         max-w-[460px]
         [container-type:inline-size]
         lg:max-w-[clamp(320px,calc(100svh_-_220px),460px)]
-      "
+      `}
     >
       {/* =========================================
           RESPONSIVE CIRCULAR VISUAL
@@ -198,7 +198,8 @@ function HeroVisual() {
         {/* Center Glow */}
         <div
           aria-hidden="true"
-          className="
+          className={`
+            av-orbit-animated av-orbit-glow
             pointer-events-none absolute
             left-1/2 top-1/2
             h-[65%] w-[65%]
@@ -207,7 +208,7 @@ function HeroVisual() {
             rounded-full
             bg-cyan-400/10
             blur-[60px]
-          "
+          `}
         />
 
         {/* Outer Orbit */}
@@ -224,13 +225,14 @@ function HeroVisual() {
         {/* Middle Orbit */}
         <div
           aria-hidden="true"
-          className="
+          className={`
+            av-orbit-animated av-orbit-middle
             pointer-events-none absolute
             inset-[13%]
             rounded-full
             border border-dashed
             border-cyan-400/20
-          "
+          `}
         />
 
         {/* Inner Orbit */}
@@ -272,39 +274,20 @@ function HeroVisual() {
           </g>
         </svg>
 
-        {/* Decorative Orbit Dots */}
-        <span
+        {/* Moving particles follow the circular tracks; no text is rotated. */}
+        <div
           aria-hidden="true"
-          className="
-            pointer-events-none absolute
-            left-[34%] top-[10%]
-            h-1.5 w-1.5 rounded-full
-            bg-cyan-400/70
-            shadow-[0_0_12px_#22d3ee]
-          "
-        />
-
-        <span
+          className={`av-orbit-animated av-orbit-outer-dots pointer-events-none absolute inset-[7%]`}
+        >
+          <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-300/90 shadow-[0_0_12px_#22d3ee]" />
+          <span className="absolute bottom-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-cyan-400/70 shadow-[0_0_12px_#22d3ee]" />
+        </div>
+        <div
           aria-hidden="true"
-          className="
-            pointer-events-none absolute
-            right-[9%] top-[35%]
-            h-1 w-1 rounded-full
-            bg-violet-400/80
-            shadow-[0_0_10px_#a78bfa]
-          "
-        />
-
-        <span
-          aria-hidden="true"
-          className="
-            pointer-events-none absolute
-            bottom-[10%] right-[31%]
-            h-1.5 w-1.5 rounded-full
-            bg-cyan-400/70
-            shadow-[0_0_12px_#22d3ee]
-          "
-        />
+          className={`av-orbit-animated av-orbit-inner-dot pointer-events-none absolute inset-[13%]`}
+        >
+          <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-400/90 shadow-[0_0_12px_#a78bfa]" />
+        </div>
 
         {/* =========================================
             CENTER LOGO
@@ -322,13 +305,14 @@ function HeroVisual() {
           {/* Outer Logo Ring */}
           <div
             aria-hidden="true"
-            className="
+            className={`
+              av-orbit-animated av-orbit-logo-ring
               pointer-events-none absolute
               -inset-[8%]
               rounded-full border
               border-cyan-400/20
               bg-cyan-400/5
-            "
+            `}
           />
 
           {/* Main Logo Container */}
@@ -386,7 +370,7 @@ function HeroVisual() {
           aria-label="Learning subjects at AV Art Academy"
           className="absolute inset-0"
         >
-          {subjects.map((subject) => (
+          {subjects.map((subject, index) => (
             <li
               key={subject.title}
               style={{
@@ -406,7 +390,9 @@ function HeroVisual() {
             >
               {/* Responsive Icon Box */}
               <div
+                style={{ animationDelay: `${-index * 0.7}s` }}
                 className={`
+                  av-orbit-animated av-orbit-floating-icon
                   flex aspect-square
                   w-[clamp(32px,12cqw,56px)]
                   shrink-0 items-center
@@ -417,7 +403,7 @@ function HeroVisual() {
                   ${subject.color}
                   bg-[#0C1735]
                   shadow-sm shadow-black/10
-                  transition-[transform,background-color,border-color]
+                  transition-[scale,background-color,border-color]
                   duration-300
                   group-hover:bg-[#142449]
                   group-hover:border-cyan-400/50
