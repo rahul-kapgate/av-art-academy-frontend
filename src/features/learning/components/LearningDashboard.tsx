@@ -13,10 +13,11 @@ import ResourcesSection from "./ResourcesSection";
 import MockTestsSection from "../mock-tests/MockTestsSection";
 import PyqTestsSection from "../pyq-tests/PyqTestsSection";
 import VideoLessonsSection from "../video-lessons/VideoLessonsSection";
+import Assessments from "./Assessments";
 import LiveTestsSection from "../live-tests/LiveTestsSection";
 
 const icons = {
-  resources: FolderOpen, "mock-tests": ClipboardList, "pyq-tests": FileQuestion,
+  assessments: ClipboardList, resources: FolderOpen, "mock-tests": ClipboardList, "pyq-tests": FileQuestion,
   "video-lessons": PlayCircle, "live-tests": CalendarClock,
 };
 
@@ -90,6 +91,7 @@ function EnrolledDashboard({ slug, moduleSlug }: { slug: string; moduleSlug?: st
             : selected.slug === "mock-tests" ? <MockTestsSection key={data.course.id} courseId={data.course.id} />
             : selected.slug === "pyq-tests" ? <PyqTestsSection key={data.course.id} courseId={data.course.id} />
             : selected.slug === "video-lessons" ? <VideoLessonsSection key={data.course.id} courseId={data.course.id} />
+            : selected.slug === "assessments" ? <Assessments key={data.course.id} courseId={data.course.id} />
             : selected.slug === "live-tests" ? <LiveTestsSection key={data.course.id} courseId={data.course.id} />
             : <div className="rounded-2xl border border-white/10 bg-[#10192f] p-6"><h2 className="text-xl font-bold">{selected.name}</h2><p className="mt-2 text-sm text-slate-400">Coming soon.</p></div>}
         </div>

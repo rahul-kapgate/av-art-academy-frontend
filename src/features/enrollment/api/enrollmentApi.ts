@@ -4,15 +4,15 @@ import type {
   AccessStatus, Checkout, CouponQuote, Enrollment, EnrollmentPage, RazorpayResponse,
 } from "../types";
 
-const coursePath = (id: string) => `/courses/${encodeURIComponent(id)}`;
+const coursePath = (id: string, mc=false) => `/${mc?"masterclasses":"courses"}/${encodeURIComponent(id)}`;
 const orderPath = (id: string) => `/checkout/${encodeURIComponent(id)}`;
 
 export const enrollmentApi = {
-  async getCourse(courseId: string, signal?: AbortSignal): Promise<Enrollment | null> {
+  async getCourse(courseId: string, signal?: AbortSignal, mc=false): Promise<Enrollment | null> {
     try {
       const result = await apiRequest<{ enrollment: Enrollment }>({
         method: "GET",
-        url: `/me/enrollments/${encodeURIComponent(courseId)}`,
+        url: mc ? `${coursePath(courseId,true)}/enrollment` : `/me/enrollments/${encodeURIComponent(courseId)}`,
         requiresAuth: true,
         signal,
       });
@@ -35,22 +35,22 @@ export const enrollmentApi = {
     });
   },
 
-  enrollFree(courseId: string) {
+  enrollFree(courseId: string, mc=false) {
     return apiRequest<{ created: boolean; enrollment: Enrollment }>({
-      method: "POST", url: `${coursePath(courseId)}/enroll`, data: {}, requiresAuth: true,
+      method: "POST", url: `${coursePath(courseId,mc)}/enroll`, data: {}, requiresAuth: true,
     });
   },
 
-  validateCoupon(courseId: string, couponCode: string) {
+  validateCoupon(courseId: string, couponCode: string, mc=false) {
     return apiRequest<CouponQuote>({
-      method: "POST", url: `${coursePath(courseId)}/coupon/validate`,
+      method: "POST", url: `${coursePath(courseId,mc)}/coupon/validate`,
       data: { couponCode }, requiresAuth: true,
     });
   },
 
-  createCheckout(courseId: string, couponCode?: string) {
+  createCheckout(courseId: string, couponCode?: string, mc=false) {
     return apiRequest<Checkout>({
-      method: "POST", url: `${coursePath(courseId)}/checkout`,
+      method: "POST", url: `${coursePath(courseId,mc)}/checkout`,
       data: couponCode ? { couponCode } : {}, requiresAuth: true,
     });
   },

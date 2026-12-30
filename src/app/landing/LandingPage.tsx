@@ -1,3 +1,4 @@
+import { Sessions } from "../masterclasses/catalog";
 import Header from "./components/Header";
 import HeroSection from "./components/HeroSection";
 import Footer from "./components/Footer";
@@ -17,6 +18,7 @@ export default async function LandingPage() {
       <main>
         <HeroSection />
         <CoursesSection courses={courses} />
+        <Sessions compact />
         <ReviewsSection />
         <AppDownloadSection />
         <FAQSection />

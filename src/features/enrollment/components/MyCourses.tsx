@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, BookOpen, CalendarDays, Clock, LockKeyhole, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
+import MySessions from "./MySessions";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import { getApiErrorMessage } from "@/src/lib/api/apiError";
 import { enrollmentApi } from "../api/enrollmentApi";
@@ -24,7 +25,7 @@ export default function MyCourses() {
     {isInitializing ? <LoadingState /> : !user?.id ? <div className={`${panelClass} space-y-4`}>
       <h2 className="text-lg font-semibold">Sign in to view your courses</h2>
       <button className={primaryButton} onClick={() => openAuth("login")}>Sign in</button>
-    </div> : <StudentEnrollments key={user.id} />}
+    </div> : <><MySessions key={"sessions-"+user.id}/><StudentEnrollments key={user.id} /></>}
   </section>;
 }
 
