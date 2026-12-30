@@ -94,7 +94,7 @@ export default function CourseModulesSection({ courseId }: { courseId:string }) 
   if(value.status==="success" && !entries.length)return null;
   return <section aria-labelledby="course-modules-title" className="rounded-2xl border border-white/10 bg-[#101A34] p-5 sm:p-7">
     <h2 id="course-modules-title" className="text-xl font-bold tracking-tight text-white sm:text-2xl">Course content</h2>
-    {value.status==="loading" && <div className="mt-4"><LoadingState>Loading course content…</LoadingState></div>}
+    {value.status==="loading" && <div className="mt-4"><LoadingState kind="list">Loading course content…</LoadingState></div>}
     {value.status==="error" && <div className="mt-4 space-y-3"><Message type="error">{getApiErrorMessage(value.error)}</Message><button type="button" className={secondaryButton} onClick={()=>setRevision(v=>v+1)}>Retry</button></div>}
     {value.status==="success" && <ul className="mt-5 space-y-3">{entries.map(({module,icon:Icon,description,detail,comingSoon})=><li key={module.moduleId} className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#080D1D]/60 p-3 sm:p-4">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-300"><Icon className="size-5" aria-hidden="true"/></span>

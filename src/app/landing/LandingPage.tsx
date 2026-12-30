@@ -1,3 +1,5 @@
+import { CatalogSkeleton } from "@/src/components/ui/loading-skeletons";
+import { Suspense } from "react";
 import { Sessions } from "../masterclasses/catalog";
 import Header from "./components/Header";
 import HeroSection from "./components/HeroSection";
@@ -9,15 +11,21 @@ import { getCourses } from "@/src/features/courses/api/getCourses";
 import ReviewsSection from "./components/ReviewsSection";
 import FAQSection from "./components/FAQSection";
 
-export default async function LandingPage() {
+async function LandingCourses() {
   const courses = await getCourses();
+  return <CoursesSection courses={courses} />;
+}
+
+export default function LandingPage() {
   return (
     <>
       <Header />
 
       <main>
         <HeroSection />
-        <CoursesSection courses={courses} />
+        <Suspense fallback={<CatalogSkeleton kind="landing" />}>
+          <LandingCourses />
+        </Suspense>
         <Sessions compact />
         <ReviewsSection />
         <AppDownloadSection />

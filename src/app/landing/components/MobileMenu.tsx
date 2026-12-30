@@ -118,7 +118,7 @@ function MobileMenu({ links }: MobileMenuProps) {
             aria-hidden="true"
             className="
               h-10 w-10 shrink-0
-              animate-pulse rounded-full
+              motion-safe:animate-pulse rounded-full
               bg-white/10
               motion-reduce:animate-none
             "
@@ -257,7 +257,7 @@ function MobileMenu({ links }: MobileMenuProps) {
                   role="status"
                   aria-label="Restoring session"
                   className="
-                    flex animate-pulse
+                    flex motion-safe:animate-pulse
                     items-center gap-3
                     rounded-xl border
                     border-white/10

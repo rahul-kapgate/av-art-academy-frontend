@@ -31,7 +31,7 @@ function AuthSkeleton({ showSession }: { showSession: boolean }) {
       <div
         role="status"
         aria-label="Checking authentication"
-        className="h-10 w-24 animate-pulse rounded-xl bg-white/10"
+        className="h-10 w-24 motion-safe:animate-pulse rounded-xl bg-white/10"
       />
     );
   }
@@ -39,10 +39,10 @@ function AuthSkeleton({ showSession }: { showSession: boolean }) {
   return (
     <div className="flex items-center gap-3">
       {/* Mobile skeleton */}
-      <div className="h-9 w-9 animate-pulse rounded-full bg-white/10 md:hidden" />
+      <div className="h-9 w-9 motion-safe:animate-pulse rounded-full bg-white/10 md:hidden" />
 
       {/* Desktop skeleton */}
-      <div className="hidden h-10 w-[180px] animate-pulse items-center gap-3 md:flex">
+      <div className="hidden h-10 w-[180px] motion-safe:animate-pulse items-center gap-3 md:flex">
         <div className="h-9 w-9 rounded-full bg-white/10" />
         <div className="flex flex-1 flex-col gap-2">
           <div className="h-3 w-[100px] rounded-md bg-white/15" />

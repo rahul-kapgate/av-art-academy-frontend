@@ -40,7 +40,7 @@ export default function ResourcesSection({ courseId }: { courseId: string }) {
       <h2 className="text-2xl font-bold tracking-tight">Resources</h2>
       <p className="mt-1 text-sm text-slate-400">Study materials for your course.</p>
     </div>
-    {!current ? <LoadingState>Loading resources…</LoadingState> : current.error ? <div className="space-y-3">
+    {!current ? <LoadingState kind="resources">Loading resources…</LoadingState> : current.error ? <div className="space-y-3">
       <Message type="error">{current.error}</Message>
       <button className={secondaryButton} onClick={() => setRevision(v => v + 1)}>Retry</button>
     </div> : <>

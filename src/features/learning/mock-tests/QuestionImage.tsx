@@ -16,7 +16,7 @@ export default function QuestionImage({ courseId, attemptId, questionId, kind = 
     );
     return () => controller.abort();
   }, [courseId, attemptId, questionId, revision, kind]);
-  if (state?.revision !== revision) return <LoadingState>Loading question image…</LoadingState>;
+  if (state?.revision !== revision) return <LoadingState kind="image">Loading question image…</LoadingState>;
   if (state.error || !state.url) return <div className="space-y-2"><Message type="error">{state.error || "Image unavailable."}</Message><button type="button" className={secondaryButton} onClick={() => setRevision(v => v + 1)}>Reload image</button></div>;
   // Signed, short-lived URL must not pass through Next's public image optimizer.
   // eslint-disable-next-line @next/next/no-img-element

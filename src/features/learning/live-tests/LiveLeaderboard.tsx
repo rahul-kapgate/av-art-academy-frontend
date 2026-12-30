@@ -26,7 +26,7 @@ export default function LiveLeaderboard({ courseId, testId }: { courseId: string
       <h3 className="flex items-center gap-2 text-lg font-bold"><Trophy className="size-5 text-amber-300" aria-hidden="true" /> Leaderboard</h3>
       <button type="button" className={`${secondaryButton} gap-2`} disabled={!current} onClick={() => setRevision(n => n + 1)}><RefreshCw className="size-4" aria-hidden="true" /> Refresh</button>
     </div>
-    {!current ? <LoadingState>Loading rankings…</LoadingState>
+    {!current ? <LoadingState kind="list">Loading rankings…</LoadingState>
       : current.error || !data ? <Message type="error">{current.error || "Leaderboard unavailable."}</Message>
       : <>
         <div className="grid grid-cols-2 gap-3 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-4">

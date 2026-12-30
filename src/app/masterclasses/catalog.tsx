@@ -1,61 +1,98 @@
+import { CatalogSkeleton } from "@/src/components/ui/loading-skeletons";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { ArrowRight, CalendarDays, Globe2, UserRound, Video } from "lucide-react";
+import { MasterclassImage, MasterclassPrice, RegistrationStatus, SessionFacts } from "./session-ui";
+import { primaryButton, secondaryButton } from "@/src/features/enrollment/components/EnrollmentUI";
 
-type Session = {
-  id:string;slug:string;title:string;instructorName:string;language:string;
-  description:string|null;shortDescription:string|null;highlights:string[];
-  thumbnailUrl:string|null;bannerUrl:string|null;startsAt:string;endsAt:string;
-  registrationOpen:boolean;registrationClosesAt:string;
-  pricing:{isFree:boolean;priceAmount:number;salePriceAmount:number|null};
+export type Session = {
+  id: string; slug: string; title: string; instructorName: string; language: string;
+  description: string | null; shortDescription: string | null; highlights: string[];
+  thumbnailUrl: string | null; bannerUrl: string | null; startsAt: string; endsAt: string;
+  registrationOpen: boolean; registrationClosesAt: string;
+  pricing: { isFree: boolean; priceAmount: number; salePriceAmount: number | null };
 };
-export const date=(s:string)=>new Date(s).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})+" IST";
-async function read(path:string){
+
+async function read(path: string) {
   await connection();
-  const base=(process.env.API_BASE_URL||"http://localhost:5000").replace(/\/+$/,"");
-  const r=await fetch(base+"/api/v1/masterclasses"+path,{cache:"no-store",signal:AbortSignal.timeout(6500)});
-  if(r.status===404 && path)notFound();
-  if(!r.ok)throw new Error("Masterclasses unavailable");
+  const base = (process.env.API_BASE_URL || "http://localhost:5000").replace(/\/+$/, "");
+  const r = await fetch(base + "/api/v1/masterclasses" + path, { cache: "no-store", signal: AbortSignal.timeout(6500) });
+  if (r.status === 404 && path) notFound();
+  if (!r.ok) throw new Error("Masterclasses unavailable");
   return (await r.json()).data;
 }
-export async function bySlug(slug:string):Promise<Session>{
-  return (await read("/by-slug/"+encodeURIComponent(slug))).masterclass;
+
+export async function bySlug(slug: string): Promise<Session> {
+  return (await read("/by-slug/" + encodeURIComponent(slug))).masterclass;
 }
-export function Card({item:m,detail=false}:{item:Session;detail?:boolean}){
-  const image=detail?m.bannerUrl||m.thumbnailUrl:m.thumbnailUrl;
-  const price=m.pricing.salePriceAmount??m.pricing.priceAmount;
-  return <article className="flex flex-col overflow-hidden rounded-3xl border border-slate-700 bg-[#101b32]">
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    {image&&<img src={image} alt="" className="w-full object-contain" />}
-    <div className="flex flex-1 flex-col gap-4 p-6">
-      <p className="text-sm font-semibold text-cyan-300">{date(m.startsAt)}</p>
-      {detail?<h1 className="text-3xl font-bold">{m.title}</h1>:<h3 className="text-xl font-bold">{m.title}</h3>}
-      <p>{m.instructorName} · {m.language}</p>
-      <p className="whitespace-pre-line leading-7 text-slate-300">{detail?m.description||m.shortDescription:m.shortDescription}</p>
-      {detail&&<><ul className="list-inside list-disc space-y-2 marker:text-cyan-400">{m.highlights.map((v,i)=><li key={i}>{v}</li>)}</ul>
-        <p>Ends {date(m.endsAt)}<br/>Registration closes {date(m.registrationClosesAt)}</p></>}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
-        <strong className="text-xl">{m.pricing.isFree?"Free":"₹"+price.toLocaleString("en-IN")}</strong>
-        <Link className="rounded-xl bg-cyan-400 px-5 py-3 font-semibold text-slate-950" href={detail&&!m.registrationOpen?"/my-courses":"/masterclasses/"+m.slug+(detail?"/checkout":"")}>
-          {detail?m.registrationOpen?"Register now":"My Courses":"View session →"}</Link>
+
+function Card({ item, featured }: { item: Session; featured: boolean }) {
+  const href = "/masterclasses/" + encodeURIComponent(item.slug);
+  return (
+    <article className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#10192f] shadow-lg shadow-black/10 transition-colors hover:border-cyan-400/35 ${featured ? "w-full max-w-4xl md:grid md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]" : "w-full max-w-[27rem] sm:max-w-none"}`}>
+      <Link href={href} aria-label={`View ${item.title}`} className="relative block min-w-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-cyan-400">
+        <MasterclassImage image={item.thumbnailUrl || item.bannerUrl} title={item.title} featured={featured} />
+      </Link>
+      <div className={`flex min-w-0 flex-1 flex-col gap-4 p-5 ${featured ? "sm:p-7" : ""}`}>
+        <RegistrationStatus open={item.registrationOpen} />
+        <SessionFacts item={item} compact />
+        <h3 className="wrap-break-word text-xl font-bold leading-snug tracking-tight text-white">
+          <Link href={href} className="transition-colors hover:text-cyan-300">{item.title}</Link>
+        </h3>
+        {item.shortDescription && <p className="line-clamp-3 text-sm leading-relaxed text-slate-300">{item.shortDescription}</p>}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-300">
+          {item.instructorName && <span className="flex items-center gap-2"><UserRound aria-hidden="true" className="size-4 shrink-0 text-cyan-300" />{item.instructorName}</span>}
+          {item.language && <span className="flex items-center gap-2"><Globe2 aria-hidden="true" className="size-4 shrink-0 text-cyan-300" />{item.language}</span>}
+        </div>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+          <MasterclassPrice pricing={item.pricing} />
+          <Link href={href} className={`${primaryButton} gap-2`}>View masterclass <ArrowRight aria-hidden="true" className="size-4" /></Link>
+        </div>
       </div>
-      {!m.registrationOpen&&<p>Registration closed</p>}
-    </div>
-  </article>;
+    </article>
+  );
 }
-async function List({compact}:{compact:boolean}){
-  let rows:Session[];
-  try{rows=(await read("")).masterclasses;}catch{return compact?null:<p>Unable to load sessions. Please refresh.</p>}
-  if(compact&&!rows.length)return null;
-  return <section className="mx-auto max-w-6xl px-5 py-12 text-white">
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      {compact?<><h2 className="text-3xl font-bold">Upcoming masterclasses</h2><Link href="/masterclasses" className="text-cyan-300">View all →</Link></>:<h1 className="text-4xl font-bold">Live masterclasses</h1>}
-    </div>
-    {!rows.length&&<p>New sessions will appear here when scheduled.</p>}
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{(compact?rows.slice(0,3):rows).map(m=><Card key={m.id} item={m}/>)}</div>
-  </section>;
+
+async function List({ compact }: { compact: boolean }) {
+  let rows: Session[] = [];
+  let unavailable = false;
+  try { rows = (await read("")).masterclasses; }
+  catch { if (compact) return null; unavailable = true; }
+  if (compact && !rows.length) return null;
+  const visible = compact ? rows.slice(0, 3) : rows;
+  return (
+    <section id="masterclasses" aria-labelledby="masterclasses-heading" className="relative isolate overflow-hidden border-y border-white/5 bg-[#080D1D] text-white">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-linear-to-b from-cyan-950/20 to-transparent" />
+      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-20">
+        <div className="mb-9 flex flex-wrap items-end justify-between gap-5">
+          <div className="max-w-2xl">
+            <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-cyan-300"><Video aria-hidden="true" className="size-5" /> Live online sessions</p>
+            {compact
+              ? <h2 id="masterclasses-heading" className="text-3xl font-extrabold tracking-tight sm:text-4xl">Upcoming <span className="text-cyan-400">Masterclasses</span></h2>
+              : <h1 id="masterclasses-heading" className="text-3xl font-extrabold tracking-tight sm:text-4xl">Live <span className="text-cyan-400">Masterclasses</span></h1>}
+            <p className="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">Explore upcoming sessions, learn with your instructor and strengthen your creative skills.</p>
+          </div>
+          {compact && <Link href="/masterclasses" className={`${secondaryButton} gap-2`}>View all masterclasses <ArrowRight aria-hidden="true" className="size-4" /></Link>}
+        </div>
+        {unavailable || !visible.length ? (
+          <div className="rounded-2xl border border-white/10 bg-[#10192f] p-8 text-center sm:p-12">
+            <CalendarDays aria-hidden="true" className="mx-auto mb-4 size-9 text-cyan-300" />
+            <h2 className="text-xl font-semibold">{unavailable ? "Masterclasses are unavailable" : "No upcoming masterclasses"}</h2>
+            <p className="mt-2 text-sm text-slate-400">{unavailable ? "Please refresh the page or try again later." : "Check back for new sessions."}</p>
+            {!unavailable && <Link href="/courses" className={`${secondaryButton} mt-5`}>Explore courses</Link>}
+          </div>
+        ) : (
+          <div className={visible.length === 1 ? "flex justify-center" : visible.length === 2 ? "mx-auto grid max-w-4xl gap-5 sm:grid-cols-2" : "grid gap-5 sm:grid-cols-2 lg:grid-cols-3"}>
+            {visible.map(item => <div key={item.id} className={visible.length === 1 ? "flex w-full justify-center" : "flex justify-center"}><Card item={item} featured={visible.length === 1} /></div>)}
+          </div>
+        )}
+      </div>
+    </section>
+  );
 }
-export function Sessions({compact=false}){
-  return <Suspense fallback={compact?null:<p>Loading sessions…</p>}><List compact={compact}/></Suspense>;
+
+export function Sessions({ compact = false }) {
+  return <Suspense fallback={<CatalogSkeleton kind={compact ? "compact-masterclasses" : "masterclasses"} />}><List compact={compact} /></Suspense>;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { LearningPageSkeleton } from "@/src/components/ui/loading-skeletons";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, BookOpen, CalendarDays, CalendarClock, ClipboardList, FileQuestion, FolderOpen, Menu, PlayCircle, X } from "lucide-react";
@@ -23,7 +24,7 @@ const icons = {
 
 export default function LearningDashboard({ slug, moduleSlug }: { slug: string; moduleSlug?: string }) {
   const { user, isInitializing, openAuth } = useAuth();
-  if (isInitializing) return <div className="p-6"><LoadingState>Checking course access…</LoadingState></div>;
+  if (isInitializing) return <LearningPageSkeleton />;
   if (!user?.id) return <div className="mx-auto max-w-lg space-y-4 p-6">
     <h1 className="text-xl font-bold">Sign in to access your course</h1>
     <button className={primaryButton} onClick={() => openAuth("login")}>Sign in</button>
@@ -63,7 +64,7 @@ function EnrolledDashboard({ slug, moduleSlug }: { slug: string; moduleSlug?: st
 
   return <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8">
     <Link href="/my-courses" className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-cyan-300 hover:underline"><ArrowLeft className="size-4" aria-hidden="true" /> My Courses</Link>
-    {!current ? <LoadingState>Checking course access…</LoadingState> : current.error || !data ? <div className="max-w-xl space-y-4">
+    {!current ? <LoadingState kind="learning">Checking course access…</LoadingState> : current.error || !data ? <div className="max-w-xl space-y-4">
       <Message type="error">{current.error || "Course access unavailable."}</Message>
       <div className="flex flex-wrap gap-2">
         <button className={secondaryButton} onClick={() => setRevision(v => v + 1)}>Retry</button>

@@ -19,7 +19,7 @@ export default function AccountPayments() {
 
 function PaymentsContent({ userId }: { userId: string }) {
   const { loading, data, error, retry } = useLoad(loadOverview, userId);
-  if (loading) return <div className={panelClass}><LoadingState>Loading your payments…</LoadingState></div>;
+  if (loading) return <LoadingState kind="payments">Loading your payments…</LoadingState>;
   if (!data) return <section className={`${panelClass} space-y-4`}>
     <Message type="error">{error}</Message>
     <button type="button" className={secondaryButton} onClick={retry}>Try again</button>

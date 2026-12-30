@@ -79,7 +79,7 @@ export default function PyqTestsSection({ courseId }: { courseId: string }) {
     <section className={panelClass}>
       <h2 className="flex items-center gap-3 text-xl font-bold"><FileQuestion className="size-6 text-cyan-300" aria-hidden="true" /> PYQ Tests</h2>
       <p className="mt-2 text-sm text-slate-300">Practice previous-year question papers in their original order.</p>
-      {view.kind === "loading" ? <div className="mt-5"><LoadingState>Loading question papers…</LoadingState></div>
+      {view.kind === "loading" ? <div className="mt-5"><LoadingState kind="rows">Loading question papers…</LoadingState></div>
         : view.kind === "error" ? <div className="mt-5 space-y-3"><Message type="error">{view.message}</Message><button className={secondaryButton} onClick={reload}>Retry</button></div>
         : <>
           <div className="my-5 rounded-xl border border-cyan-400/15 bg-cyan-400/5 p-4 text-sm leading-6 text-slate-300">

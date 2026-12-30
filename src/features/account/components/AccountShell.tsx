@@ -1,10 +1,11 @@
 "use client";
 
+import { AccountSkeleton } from "@/src/components/ui/loading-skeletons";
 import Link from "next/link";
 import { BookOpen, ChartLine, ChevronRight, Headphones, ReceiptIndianRupee, ShieldCheck, UserRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
-import { LoadingState, Message, panelClass, primaryButton } from "@/src/features/enrollment/components/EnrollmentUI";
+import { Message, panelClass, primaryButton } from "@/src/features/enrollment/components/EnrollmentUI";
 
 // Shared account navigation.
 const links = [
@@ -32,7 +33,7 @@ export default function AccountShell({ active, description, children }: Props) {
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">My <span className="text-cyan-300">Account</span></h1>
       <p className="mt-2 text-sm text-slate-300 sm:text-base">{description}</p>
     </header>
-    {isInitializing ? <div className={panelClass}><LoadingState>Checking your account…</LoadingState></div> :
+    {isInitializing ? <AccountSkeleton kind={active === "/my-account/payments" ? "payments" : active === "/my-account/performance" ? "performance" : active === "/my-account/security" ? "security" : "profile"} /> :
       !userId ? <section className={`${panelClass} space-y-4`}>
         {notice && <Message type="success">{notice}</Message>}
         <h2 className="text-lg font-semibold">Sign in to view your account</h2>

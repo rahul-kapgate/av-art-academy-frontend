@@ -26,7 +26,7 @@ export default function StudentCheckout({ course }: { course: Product }) {
       <h1 className="text-3xl font-bold sm:text-4xl">{course.masterclass?"Masterclass":"Course"} checkout</h1>
       <p className="text-slate-300">{course.title}</p>
     </header>
-    {isInitializing ? <LoadingState /> : !user?.id ? <div className={`${panelClass} space-y-4`}>
+    {isInitializing ? <LoadingState kind="checkout">Checking your account…</LoadingState> : !user?.id ? <div className={`${panelClass} space-y-4`}>
       <h2 className="text-lg font-semibold">Sign in to continue</h2>
       <p className="text-sm text-slate-300">Your enrollment will be linked to your AV Art Academy account.</p>
       <button className={primaryButton} onClick={() => openAuth("login")}>Sign in</button>
@@ -253,7 +253,7 @@ function CheckoutSession({ course }: { course: Product }) {
     }
   }
 
-  if (!order && !freeEnrollment && result.status === "loading") return <LoadingState />;
+  if (!order && !freeEnrollment && result.status === "loading") return <LoadingState kind="checkout" />;
   if (!order && !freeEnrollment && result.status === "error") return <div className={`${panelClass} space-y-4`}>
     <Message type="error">{getApiErrorMessage(result.error)}</Message>
     <button className={secondaryButton} onClick={reload}>Retry</button>

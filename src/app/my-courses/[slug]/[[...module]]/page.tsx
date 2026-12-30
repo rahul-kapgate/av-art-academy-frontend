@@ -1,3 +1,4 @@
+import { LearningPageSkeleton } from "@/src/components/ui/loading-skeletons";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Header from "@/src/app/landing/components/Header";
@@ -18,7 +19,7 @@ export default function CourseLearningPage({ params }: { params: Params }) {
   return <>
     <Header />
     <main id="main-content" className="min-h-screen bg-[#080D1D] text-white">
-      <Suspense fallback={<p role="status" className="p-6 text-slate-300">Loading course…</p>}>
+      <Suspense fallback={<LearningPageSkeleton />}>
         <Content params={params} />
       </Suspense>
     </main>

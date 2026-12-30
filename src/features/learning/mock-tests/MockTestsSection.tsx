@@ -69,7 +69,7 @@ export default function MockTestsSection({ courseId }: { courseId: string }) {
   if (view.kind === "finished") return <ResultScreen key={view.attempt.id} courseId={courseId} attemptId={view.attempt.id} onBack={reload} />;
   return <div className="space-y-5"><section className={panelClass}>
     <h2 className="flex items-center gap-3 text-xl font-bold"><ClipboardList className="size-6 text-cyan-300" aria-hidden="true" /> Mock Tests</h2>
-    {view.kind === "loading" ? <div className="mt-5"><LoadingState>Checking test availability…</LoadingState></div>
+    {view.kind === "loading" ? <div className="mt-5"><LoadingState kind="list">Checking test availability…</LoadingState></div>
       : view.kind === "error" ? <div className="mt-5 space-y-3"><Message type="error">{view.message}</Message><button className={secondaryButton} onClick={reload}>Retry</button></div>
       : <>
         <p className="mt-2 text-sm leading-relaxed text-slate-300">Practice with a fresh set of randomly selected questions in every new attempt.</p>

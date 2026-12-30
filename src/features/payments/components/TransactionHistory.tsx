@@ -14,7 +14,7 @@ export default function TransactionHistory() {
   const { loading, data, error, retry } = useLoad(paymentsApi.transactions, page);
   return <section className={`${panelClass} space-y-4`}>
     <h2 className="text-xl font-semibold">Payment history</h2>
-    {loading ? <LoadingState>Loading payment history…</LoadingState> : !data ? <div className="space-y-4">
+    {loading ? <LoadingState kind="list">Loading payment history…</LoadingState> : !data ? <div className="space-y-4">
       <Message type="error">{error}</Message>
       <button type="button" className={secondaryButton} onClick={retry}>Try again</button>
     </div> : !data.transactions.length ? <p className="text-sm text-slate-300">Completed payments will appear here.</p> : <>

@@ -1,3 +1,4 @@
+import { ContentSkeleton, type SkeletonKind } from "@/src/components/ui/loading-skeletons";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { formatStatus } from "../utils/checkout";
@@ -6,7 +7,8 @@ export const primaryButton = "inline-flex min-h-12 items-center justify-center r
 export const secondaryButton = "inline-flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400";
 export const panelClass = "rounded-2xl border border-white/10 bg-[#10192f] p-5 sm:p-6";
 
-export function LoadingState({ children = "Checking enrollment…" }: { children?: ReactNode }) {
+export function LoadingState({ children = "Checking enrollment…", kind }: { children?: ReactNode; kind?: SkeletonKind }) {
+  if (kind) return <ContentSkeleton kind={kind} label={typeof children === "string" ? children : "Loading…"} />;
   return <p role="status" className="animate-pulse text-sm text-slate-300 motion-reduce:animate-none">{children}</p>;
 }
 export function Message({ children, type = "info" }: { children: ReactNode; type?: "info" | "error" | "success" }) {

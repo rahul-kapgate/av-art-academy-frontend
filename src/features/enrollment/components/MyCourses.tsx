@@ -22,7 +22,7 @@ export default function MyCourses() {
       </div>
       <Link href="/courses" className={`${secondaryButton} gap-2`}>Explore courses <ArrowRight aria-hidden="true" className="size-4" /></Link>
     </header>
-    {isInitializing ? <LoadingState /> : !user?.id ? <div className={`${panelClass} space-y-4`}>
+    {isInitializing ? <LoadingState kind="enrolled">Loading your courses…</LoadingState> : !user?.id ? <div className={`${panelClass} space-y-4`}>
       <h2 className="text-lg font-semibold">Sign in to view your courses</h2>
       <button className={primaryButton} onClick={() => openAuth("login")}>Sign in</button>
     </div> : <><MySessions key={"sessions-"+user.id}/><StudentEnrollments key={user.id} /></>}
@@ -76,19 +76,7 @@ function StudentEnrollments() {
         <RefreshCw aria-hidden="true" className="size-4" /> Refresh
       </button>
     </div>
-    {!current ? <div role="status" className="space-y-4">
-      <span className="sr-only">Loading your courses…</span>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-        {[0, 1, 2].map(item => <div key={item} className="overflow-hidden rounded-2xl border border-white/10 bg-[#10192f] motion-safe:animate-pulse">
-          <div className="aspect-video bg-white/5" />
-          <div className="space-y-4 p-5">
-            <div className="h-5 w-4/5 rounded bg-white/10" />
-            <div className="h-3 w-2/3 rounded bg-white/5" />
-            <div className="h-11 rounded-xl bg-white/5" />
-          </div>
-        </div>)}
-      </div>
-    </div> : current.error ? <div className={`${panelClass} space-y-3`}>
+    {!current ? <LoadingState kind="enrolled">Loading your courses…</LoadingState> : current.error ? <div className={`${panelClass} space-y-3`}>
       <Message type="error">{current.error}</Message>
       <button className={secondaryButton} onClick={() => setRevision(value => value + 1)}>Try again</button>
     </div> : data && <>
