@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const api = API_BASE_URL.replace(/\/+$/, "");
     const paths = [
+      "/api/v1/me/courses/:courseId/assessments/:path*",
       "/api/v1/masterclasses",
       "/api/v1/masterclasses/mine",
       "/api/v1/masterclasses/:id/access/:action",

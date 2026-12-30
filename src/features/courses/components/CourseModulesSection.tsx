@@ -51,6 +51,7 @@ function describe(module: CourseModule) {
         detail: [plural(m.sectionCount ?? 0, "section"), plural(m.lectureCount, "lecture"), duration].filter(Boolean).join(" · "),
       };
     }
+    case "assessments": return {icon:ClipboardList,description:"Practical drawing assignments",detail:"Individual feedback and marks",comingSoon:false};
     case "live-tests":
       return {
         icon: CalendarDays,
