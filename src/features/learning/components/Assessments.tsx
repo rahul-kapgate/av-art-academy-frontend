@@ -1,4 +1,5 @@
 "use client";
+import { ContentSkeleton } from "@/src/components/ui/loading-skeletons";
 import { useState, useEffect, useCallback } from "react";
 import { apiRequest, apiBlobRequest } from "@/src/lib/api/client";
 import { getApiErrorMessage } from "@/src/lib/api/apiError";
@@ -123,7 +124,7 @@ export default function Assessments({ courseId }: { courseId: string }) {
           {error}
         </p>
       )}
-      {!tasks && !error && <p>Loading assignments…</p>}
+      {!tasks && !error && <ContentSkeleton kind="rows" label="Loading assignments…" />}
       {tasks?.length === 0 && <p>No assignments yet.</p>}
       {tasks?.map((a) => {
         const path = "/" + a.assignment,

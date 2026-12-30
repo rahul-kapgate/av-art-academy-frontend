@@ -6,12 +6,9 @@ import AuthButton from "@/src/features/auth/components/AuthButton";
 
 const navLinks = [
   { label: "Courses", href: "/courses" },
-  { label: "Masterclasses", href: "/masterclasses" },
   { label: "My Courses", href: "/my-courses" },
-  { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
   { label: "Contact Us", href: "/contact" },
-  { label: "Reviews", href: "/#reviews" },
   { label: "FAQs", href: "/#faqs" },
 ];
 

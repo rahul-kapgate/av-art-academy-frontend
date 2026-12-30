@@ -13,7 +13,7 @@ export default function FinishedTests({ filter }: { filter: string }) {
   const { loading, data, error, retry } = useLoad(performanceApi.tests, `${filter}&page=${page}`);
   return <section className={`${panelClass} space-y-4`}>
     <h2 className="text-lg font-semibold">Completed tests</h2>
-    {loading ? <LoadingState>Loading tests…</LoadingState> : !data ? <div className="space-y-4">
+    {loading ? <LoadingState kind="list">Loading tests…</LoadingState> : !data ? <div className="space-y-4">
       <Message type="error">{error}</Message>
       <button type="button" className={secondaryButton} onClick={retry}>Try again</button>
     </div> : <>

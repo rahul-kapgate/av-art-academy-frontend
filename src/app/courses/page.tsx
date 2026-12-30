@@ -1,5 +1,7 @@
+import { CatalogSkeleton } from "@/src/components/ui/loading-skeletons";
 import { DEFAULT_IMAGE } from "@/src/lib/seo/config";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 
 import Header from "../landing/components/Header";
@@ -107,15 +109,21 @@ function GraduationIcon() {
   );
 }
 
-export default async function CoursesPage() {
+async function CourseCount() {
   const courses = await getCourses();
+  return <>{courses.length} {courses.length === 1 ? "Course" : "Courses"}</>;
+}
 
+async function CatalogueContent() {
+  const courses = await getCourses();
   const catalogItems = courses.map((course, index) => ({
     course,
-
     card: <CourseCard course={course} index={index} />,
   }));
+  return <CoursesCatalog items={catalogItems} />;
+}
 
+export default function CoursesPage() {
   return (
     <>
       <Header />
@@ -283,7 +291,9 @@ export default async function CoursesPage() {
                       bg-cyan-400
                     "
                   />
-                  {courses.length} {courses.length === 1 ? "Course" : "Courses"}
+                  <Suspense fallback={<span role="status" aria-label="Loading course count" className="block h-3 w-16 rounded bg-white/10 motion-safe:animate-pulse" />}>
+                    <CourseCount />
+                  </Suspense>
                 </span>
 
                 <span className="flex items-center gap-2">
@@ -326,7 +336,9 @@ export default async function CoursesPage() {
           "
         >
 
-          <CoursesCatalog items={catalogItems} />
+          <Suspense fallback={<CatalogSkeleton kind="courses" />}>
+            <CatalogueContent />
+          </Suspense>
 
           {/* =========================================
               COURSE GUIDANCE CTA

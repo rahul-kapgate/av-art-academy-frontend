@@ -20,7 +20,7 @@ export default function PaymentReceipt({ paymentId }: { paymentId: string }) {
 function ReceiptContent({ paymentId }: { paymentId: string }) {
   const { loading, data, error, retry } = useLoad(paymentsApi.receipt, paymentId);
   const back = <Link href="/my-account/payments" className={`${secondaryButton} gap-2`}><ArrowLeft aria-hidden="true" className="size-4" /> All payments</Link>;
-  if (loading) return <div className={panelClass}><LoadingState>Loading receipt…</LoadingState></div>;
+  if (loading) return <LoadingState kind="receipt">Loading receipt…</LoadingState>;
   if (!data) return <section className={`${panelClass} space-y-4`}>
     <Message type="error">{error}</Message>
     <div className="flex flex-wrap gap-2">{back}<button type="button" className={secondaryButton} onClick={retry}>Try again</button></div>

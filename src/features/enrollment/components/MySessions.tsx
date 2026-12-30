@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentSkeleton } from "@/src/components/ui/loading-skeletons";
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { LockKeyhole, Video } from "lucide-react";
@@ -64,6 +65,7 @@ function LockedMeetingButton({ opensAt }: { opensAt: string }) {
 
 export default function MySessions() {
   const [items, setItems] = useState<Item[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
   const [revision, refresh] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -77,10 +79,12 @@ export default function MySessions() {
         });
         if (controller.signal.aborted) return;
         setItems(data.masterclasses);
+        setLoaded(true);
         setError("");
         timer = setTimeout(load, nextRefreshDelay(data));
       } catch {
         if (controller.signal.aborted) return;
+        setLoaded(true);
         setError("Could not load masterclasses.");
         timer = setTimeout(load, pollInterval);
       }
@@ -113,6 +117,10 @@ export default function MySessions() {
     }
   }
 
+  if (!loaded) return <section id="masterclasses" className="space-y-4">
+    <h2 className="text-2xl font-bold">My Masterclasses</h2>
+    <ContentSkeleton kind="session" label="Loading your masterclasses…" />
+  </section>;
   if (!items.length && !error) return null;
   return <section id="masterclasses" className="space-y-4">
     <div className="flex items-center justify-between"><h2 className="text-2xl font-bold">My Masterclasses</h2>

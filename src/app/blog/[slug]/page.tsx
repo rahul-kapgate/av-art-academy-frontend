@@ -6,7 +6,7 @@ import { getBlog } from "@/src/features/blog/api";
 import { ArticleBody, BlogCardView, BlogCover } from "@/src/features/blog/BlogComponents";
 import { articleHref, blogHref, formatBlogDate, safeImage } from "@/src/features/blog/model";
 import { parseMarkdown, readingMinutes, type Block } from "@/src/features/blog/markdown";
-import Loading from "../loading";
+import { BlogArticleSkeleton } from "@/src/components/ui/loading-skeletons";
 import { absoluteUrl, DEFAULT_IMAGE, SITE_NAME, SITE_URL } from "@/src/lib/seo/config";
 import { JsonLd, breadcrumbs } from "@/src/lib/seo/structured-data";
 import { BlogArticleAnalytics, BlogCourseLink } from "@/src/features/blog/BlogAnalytics";
@@ -100,5 +100,5 @@ function Contents({ headings }: { headings: {id: string; level: number; text: st
 }
 
 export default function ArticlePage({params}: Props) {
-  return <Suspense fallback={<Loading />}><Article params={params} /></Suspense>;
+  return <Suspense fallback={<BlogArticleSkeleton />}><Article params={params} /></Suspense>;
 }

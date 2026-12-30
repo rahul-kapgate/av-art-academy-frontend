@@ -36,7 +36,7 @@ function ProfileContent({ userId, onEmailChanged }: { userId: string; onEmailCha
     });
     return () => controller.abort();
   }, [userId, revision, updateProfileName]);
-  if (!current) return <div className={`${panelClass} space-y-3`}><LoadingState>Loading profile…</LoadingState><div aria-hidden="true" className="h-28 animate-pulse rounded-xl bg-white/5 motion-reduce:animate-none" /></div>;
+  if (!current) return <LoadingState kind="profile">Loading profile…</LoadingState>;
   if (!current.profile) return <section className={`${panelClass} space-y-4`}>
     <Message type="error">{current.error}</Message>
     <button type="button" className={secondaryButton} onClick={() => setRevision(r => r + 1)}>Try again</button>

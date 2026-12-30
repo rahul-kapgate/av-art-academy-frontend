@@ -48,7 +48,7 @@ export default function ResourceViewer({ courseId, resource, onClose }: {
         </button>}
         <button type="button" aria-label="Close viewer" className={`${secondaryButton} px-3`} onClick={onClose}><X className="size-5" aria-hidden="true"/></button>
       </header>
-      {!current ? <div className="p-6"><LoadingState>Loading resource…</LoadingState></div> : current.error || !current.blob ? <div className="space-y-3 p-5">
+      {!current ? <LoadingState kind="document">Loading resource…</LoadingState> : current.error || !current.blob ? <div className="space-y-3 p-5">
         <Message type="error">{current.error || "Resource unavailable."}</Message>
         <button className={secondaryButton} onClick={() => setRevision(v => v + 1)}>Retry</button>
       </div> : resource.resourceType === "pdf" ? <PdfPages key={revision} blob={current.blob}/> : <ImagePreview blob={current.blob} title={resource.title}/>}

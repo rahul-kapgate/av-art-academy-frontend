@@ -30,7 +30,7 @@ function PerformanceContent() {
   const shown = data ?? (loading ? previous : undefined);
   const courses = previous?.courses ?? [];
 
-  if (!previous && loading) return <div className={panelClass}><LoadingState>Loading your performance…</LoadingState></div>;
+  if (!previous && loading) return <LoadingState kind="performance">Loading your performance…</LoadingState>;
   return <div className="min-w-0 space-y-5">
     <div className="flex flex-wrap items-center gap-3">
       <div role="group" aria-label="Filter by test type" className="flex flex-wrap gap-2">

@@ -138,7 +138,7 @@ export default function LiveTestsSection({ courseId }: { courseId: string }) {
     {notice && <Message type="success">{notice}</Message>}
     {loadError && <Message type="error">{loadError} Refresh the schedule to continue.</Message>}
     {actionError && <Message type="error">{actionError}</Message>}
-    {!current ? (!loadError && <div className={panelClass}><LoadingState>Loading live tests…</LoadingState></div>) : <>
+    {!current ? (!loadError && <LoadingState kind="rows">Loading live tests…</LoadingState>) : <>
       {!current.data.tests.length && <div className={panelClass}><Message>No live tests are scheduled on this page.</Message></div>}
       {current.data.tests.map(test => {
         const action = liveAction(test);

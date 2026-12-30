@@ -61,7 +61,7 @@ function SecurityContent({ onSignedOut }: { onSignedOut: (notice: ReactNode) => 
   }
   const message = (area: Area) => feedback?.area === area ? <Message type={feedback.type}>{feedback.text}</Message> : null;
   const current = loaded?.revision === revision ? loaded : null;
-  if (!current) return <div className={panelClass}><LoadingState>Loading security settings…</LoadingState></div>;
+  if (!current) return <LoadingState kind="security">Loading security settings…</LoadingState>;
   if (!current.overview) return <section className={`${panelClass} space-y-4`}>
     <Message type="error">{current.error}</Message>
     <button type="button" className={secondaryButton} onClick={() => setRevision(value => value + 1)}>Try again</button>

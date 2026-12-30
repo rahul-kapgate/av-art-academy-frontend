@@ -27,7 +27,7 @@ function Offer({ item }: Props) {
 
 function SignedInRegistration({ item }: Props) {
   const { result, reload } = useCourseEnrollment(item.id, true);
-  if (result.status === "loading") return <LoadingState />;
+  if (result.status === "loading") return <LoadingState kind="offer" />;
   if (result.status === "error") return <div className="space-y-3"><Message type="error">Unable to check your enrollment. Please try again.</Message><button type="button" onClick={reload} className={`${secondaryButton} w-full`}>Retry</button></div>;
   if (!result.enrollment) return <Offer item={item} />;
   const enrollment = result.enrollment;
@@ -42,6 +42,6 @@ function SignedInRegistration({ item }: Props) {
 
 export default function Registration({ item }: Props) {
   const { user, isInitializing } = useAuth();
-  if (isInitializing) return <LoadingState />;
+  if (isInitializing) return <LoadingState kind="offer" />;
   return user?.id ? <SignedInRegistration key={`${user.id}:${item.id}`} item={item} /> : <Offer item={item} />;
 }

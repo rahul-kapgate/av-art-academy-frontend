@@ -21,7 +21,7 @@ export default function VideoLessonsSection({ courseId }: { courseId: string }) 
   }, [courseId, revision]);
 
   const current = loaded?.revision === revision ? loaded : undefined;
-  if (!current) return <LoadingState>Loading video lessons…</LoadingState>;
+  if (!current) return <LoadingState kind="video-library">Loading video lessons…</LoadingState>;
   if (!current.data) return <div className="space-y-3"><Message type="error">{current.error || "Video lessons unavailable."}</Message><button className={secondaryButton} onClick={() => setRevision(v => v + 1)}>Retry</button></div>;
   return <VideoLibraryView key={`${courseId}:${revision}`} courseId={courseId} initial={current.data} onReload={() => setRevision(v => v + 1)} />;
 }
@@ -98,7 +98,7 @@ function VideoLibraryView({ courseId, initial, onReload }: { courseId: string; i
     </header>
     {!total ? <div className="space-y-3 rounded-2xl border border-white/10 bg-[#10192f] p-6"><Video className="size-8 text-cyan-300" aria-hidden="true"/><h3 className="font-semibold">No video lessons yet</h3><p className="text-sm text-slate-400">Published lectures assigned to this course will appear here.</p><button className={secondaryButton} onClick={onReload}>Refresh</button></div> : <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
       <div className="min-w-0 space-y-3">
-        {!current ? <div className="rounded-2xl border border-white/10 bg-[#10192f] p-6"><LoadingState>Loading lecture…</LoadingState></div>
+        {!current ? <LoadingState kind="video">Loading lecture…</LoadingState>
           : current.lecture ? <LecturePanel key={`${selectedId}:${detailRevision}:${current.lecture.mediaVersion}`} ref={panel} courseId={courseId} lecture={current.lecture} onProgress={onProgress} onReload={onReload} />
           : <div className="space-y-3"><Message type="error">{current.error || "Lecture unavailable."}</Message><div className="flex flex-wrap gap-2"><button className={secondaryButton} onClick={() => setDetailRevision(v => v + 1)}>Retry lecture</button><button className={secondaryButton} onClick={onReload}>Reload lessons</button></div></div>}
         {failedTarget && <div className="space-y-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3">

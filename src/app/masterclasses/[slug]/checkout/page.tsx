@@ -1,3 +1,4 @@
+import { CheckoutSkeleton } from "@/src/components/ui/loading-skeletons";
 import { Suspense } from "react";
 import { bySlug } from "../../catalog";
 import StudentCheckout from "@/src/features/enrollment/components/StudentCheckout";
@@ -13,7 +14,7 @@ async function CheckoutContent({ params }: Props) {
 
 export default function Page({ params }: Props) {
   return (
-    <Suspense fallback={<p role="status" className="mx-auto max-w-5xl p-6 text-slate-300">Loading checkout…</p>}>
+    <Suspense fallback={<CheckoutSkeleton />}>
       <CheckoutContent params={params} />
     </Suspense>
   );

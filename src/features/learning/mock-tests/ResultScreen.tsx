@@ -48,7 +48,7 @@ export default function ResultScreen({ courseId, attemptId, onBack, kind = "mock
   const current = loaded?.revision === revision ? loaded : undefined;
   return <div className="space-y-5">
     <button type="button" className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-300 hover:underline" onClick={onBack}><ArrowLeft className="size-4" aria-hidden="true" /> Back to {kind === "live" ? "Live Tests" : kind === "pyq" ? "PYQ Tests" : "Mock Tests"}</button>
-    {!current ? <div className={panelClass}><LoadingState>Loading your result…</LoadingState></div>
+    {!current ? <LoadingState kind="result">Loading your result…</LoadingState>
       : current.error || !current.data ? <div className={`${panelClass} space-y-3`}><Message type="error">{current.error || "Result unavailable."}</Message><button type="button" className={secondaryButton} onClick={() => setRevision(v => v + 1)}>Retry</button></div>
       : <><Scorecard data={current.data} kind={kind} />{kind === "live" && <LiveLeaderboard courseId={courseId} testId={attemptId} />}<AnswerReview kind={kind} key={attemptId} courseId={courseId} data={current.data} /></>}
   </div>;

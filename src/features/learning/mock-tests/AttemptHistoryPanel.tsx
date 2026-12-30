@@ -30,7 +30,7 @@ export default function AttemptHistoryPanel({ courseId, disabled, onReview, onRe
       <h2 className="flex items-center gap-2 text-xl font-bold"><History className="size-5 text-cyan-300" aria-hidden="true" /> Attempt history</h2>
       <button type="button" className={secondaryButton} disabled={disabled || !current} onClick={() => setRevision(v => v + 1)}>Refresh</button>
     </div>
-    {!current ? <LoadingState>Loading past attempts…</LoadingState> : current.error || !data ? <div className="space-y-3"><Message type="error">{current.error || "History unavailable."}</Message><button className={secondaryButton} onClick={() => setRevision(v => v + 1)}>Retry</button></div> :
+    {!current ? <LoadingState kind="list">Loading past attempts…</LoadingState> : current.error || !data ? <div className="space-y-3"><Message type="error">{current.error || "History unavailable."}</Message><button className={secondaryButton} onClick={() => setRevision(v => v + 1)}>Retry</button></div> :
       <>
         {!data.attempts.length ? <p className="rounded-xl bg-[#080d1d] p-4 text-sm text-slate-400">No attempts on this page.</p> :
           <div className="space-y-3">

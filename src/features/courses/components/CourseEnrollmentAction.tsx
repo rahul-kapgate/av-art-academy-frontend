@@ -46,7 +46,7 @@ export default function CourseEnrollmentAction({ courseId, slug, isFree }: Props
     }
   }
 
-  if (result.status === "loading") return <LoadingState />;
+  if (result.status === "loading") return <LoadingState kind="offer" />;
   if (result.status === "error") return <div className="space-y-3">
     <Message type="error">{getApiErrorMessage(result.error)}</Message>
     <button type="button" className={`${secondaryButton} w-full`} onClick={reload}>Retry</button>

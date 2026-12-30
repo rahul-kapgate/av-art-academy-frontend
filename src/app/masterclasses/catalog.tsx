@@ -1,3 +1,4 @@
+import { CatalogSkeleton } from "@/src/components/ui/loading-skeletons";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -93,5 +94,5 @@ async function List({ compact }: { compact: boolean }) {
 }
 
 export function Sessions({ compact = false }) {
-  return <Suspense fallback={compact ? null : <p role="status" className="mx-auto max-w-7xl px-5 py-12 text-slate-300">Loading masterclasses…</p>}><List compact={compact} /></Suspense>;
+  return <Suspense fallback={<CatalogSkeleton kind={compact ? "compact-masterclasses" : "masterclasses"} />}><List compact={compact} /></Suspense>;
 }

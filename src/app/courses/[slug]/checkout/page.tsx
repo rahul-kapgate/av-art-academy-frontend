@@ -1,3 +1,4 @@
+import { CheckoutSkeleton } from "@/src/components/ui/loading-skeletons";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -22,7 +23,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
   return <>
     <Header />
     <main id="main-content" className="min-h-[70vh] bg-[#080D1D] text-white">
-      <Suspense fallback={<p role="status" className="mx-auto max-w-5xl p-6 text-slate-300">Loading checkout…</p>}>
+      <Suspense fallback={<CheckoutSkeleton />}>
         <CheckoutContent params={params} />
       </Suspense>
     </main>
