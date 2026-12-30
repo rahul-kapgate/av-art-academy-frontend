@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Minus, Plus, X } from "lucide-react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { getApiErrorMessage } from "@/src/lib/api/apiError";
@@ -20,6 +20,14 @@ export function downloadResource(blob: Blob, name: string) {
 export default function ResourceViewer({ courseId, resource, onClose }: {
   courseId: string; resource: LearningResource; onClose: () => void;
 }) {
+  const loadFile = useCallback((signal: AbortSignal) => learningApi.file(courseId, resource.id, signal), [courseId, resource.id]);
+  return <PrivateFileViewer title={resource.title} fileName={resource.fileName || resource.title} loadFile={loadFile} onClose={onClose}/>;
+}
+
+// Shared private viewer. The caller supplies an authenticated file loader or a local draft Blob.
+export function PrivateFileViewer({ title, fileName, loadFile, onClose }: {
+  title: string; fileName: string; loadFile: (signal: AbortSignal) => Promise<Blob>; onClose: () => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{ revision: number; blob?: Blob; error?: string } | null>(null);
@@ -29,21 +37,21 @@ export default function ResourceViewer({ courseId, resource, onClose }: {
   }, []);
   useEffect(() => {
     const controller = new AbortController();
-    learningApi.file(courseId, resource.id, controller.signal).then(
+    loadFile(controller.signal).then(
       blob => { if (!controller.signal.aborted) setResult({ revision, blob }); },
       error => { if (!controller.signal.aborted) setResult({ revision, error: getApiErrorMessage(error) }); },
     );
     return () => controller.abort();
-  }, [courseId, resource.id, revision]);
+  }, [loadFile, revision]);
 
   const current = result?.revision === revision ? result : null;
-  return <dialog ref={dialog} aria-label={resource.title}
+  return <dialog ref={dialog} aria-label={title}
     onCancel={event => { event.preventDefault(); onClose(); }}
     className="fixed inset-0 m-auto h-dvh max-h-dvh w-screen max-w-none overflow-hidden bg-[#080d1d] text-white backdrop:bg-black/75 sm:h-[92dvh] sm:w-[min(1100px,95vw)] sm:rounded-2xl sm:border sm:border-white/15">
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex shrink-0 items-center gap-3 border-b border-white/10 bg-[#10192f] p-3 sm:p-4">
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold sm:text-base" title={resource.title}>{resource.title}</h2>
-        {current?.blob && <button type="button" className={`${secondaryButton} gap-2 px-3`} aria-label="Download resource" onClick={() => downloadResource(current.blob!, resource.fileName || resource.title)}>
+        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold sm:text-base" title={title}>{title}</h2>
+        {current?.blob && <button type="button" className={`${secondaryButton} gap-2 px-3`} aria-label="Download file" onClick={() => downloadResource(current.blob!, withFileExtension(fileName, current.blob!.type))}>
           <Download className="size-4" aria-hidden="true"/><span className="hidden sm:inline">Download</span>
         </button>}
         <button type="button" aria-label="Close viewer" className={`${secondaryButton} px-3`} onClick={onClose}><X className="size-5" aria-hidden="true"/></button>
@@ -51,9 +59,15 @@ export default function ResourceViewer({ courseId, resource, onClose }: {
       {!current ? <LoadingState kind="document">Loading resource…</LoadingState> : current.error || !current.blob ? <div className="space-y-3 p-5">
         <Message type="error">{current.error || "Resource unavailable."}</Message>
         <button className={secondaryButton} onClick={() => setRevision(v => v + 1)}>Retry</button>
-      </div> : resource.resourceType === "pdf" ? <PdfPages key={revision} blob={current.blob}/> : <ImagePreview blob={current.blob} title={resource.title}/>}
+      </div> : current.blob.type === "application/pdf" ? <PdfPages key={revision} blob={current.blob}/> : <ImagePreview blob={current.blob} title={title}/>}
     </div>
   </dialog>;
+}
+
+function withFileExtension(fileName: string, mime: string) {
+  if (/\.[a-z0-9]{1,5}$/i.test(fileName)) return fileName;
+  const extensions: Record<string, string> = { "application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
+  return fileName + (extensions[mime] || "");
 }
 
 function ImagePreview({ blob, title }: { blob: Blob; title: string }) {
