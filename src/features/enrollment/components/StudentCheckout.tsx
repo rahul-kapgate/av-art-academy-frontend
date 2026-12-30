@@ -14,12 +14,16 @@ import { canOpenCheckout, courseHref, formatPaise, formatRupees, isMatchingPayme
 import { loadRazorpay, type RazorpayInstance } from "../utils/razorpay";
 import { AccountLinks, LoadingState, Message, panelClass, primaryButton, secondaryButton, StatusBadge } from "./EnrollmentUI";
 
-export default function StudentCheckout({ course }: { course: CourseDetails }) {
+type Product = Pick<CourseDetails,"id"|"slug"|"title"> & {
+  masterclass?:boolean;
+  pricing:{isFree:boolean;priceAmount:number;salePriceAmount:number|null};
+};
+export default function StudentCheckout({ course }: { course: Product }) {
   const { user, isInitializing, openAuth } = useAuth();
   return <section className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
-    <Link href={courseHref(course.slug)} className="text-sm font-medium text-cyan-300 hover:underline">← Back to course</Link>
+    <Link href={course.masterclass?`/masterclasses/${course.slug}`:courseHref(course.slug)} className="text-sm font-medium text-cyan-300 hover:underline">← Back</Link>
     <header className="space-y-2">
-      <h1 className="text-3xl font-bold sm:text-4xl">Course checkout</h1>
+      <h1 className="text-3xl font-bold sm:text-4xl">{course.masterclass?"Masterclass":"Course"} checkout</h1>
       <p className="text-slate-300">{course.title}</p>
     </header>
     {isInitializing ? <LoadingState /> : !user?.id ? <div className={`${panelClass} space-y-4`}>
@@ -30,7 +34,7 @@ export default function StudentCheckout({ course }: { course: CourseDetails }) {
   </section>;
 }
 
-function Summary({ course, quote, locked }: { course: CourseDetails; quote?: PriceBreakdown | null; locked: boolean }) {
+function Summary({ course, quote, locked }: { course: Product; quote?: PriceBreakdown | null; locked: boolean }) {
   const catalog = course.pricing;
   const list = quote ? formatPaise(quote.listPricePaise) : formatRupees(catalog.priceAmount);
   const sale = quote ? formatPaise(quote.saleDiscountPaise) : formatRupees(catalog.priceAmount - (catalog.salePriceAmount ?? catalog.priceAmount));
@@ -72,7 +76,7 @@ function CheckoutSuccess() {
   }, [router]);
 
   return <div className={`${panelClass} space-y-5`}>
-    <Message type="success">Your course access is active.</Message>
+    <Message type="success">Your access is active.</Message>
     <div className="space-y-3">
       <h2 className="text-lg font-semibold sm:text-xl">You&apos;re enrolled!</h2>
       <p role="status" className="text-sm text-slate-300">
@@ -89,8 +93,8 @@ function CheckoutSuccess() {
   </div>;
 }
 
-function CheckoutSession({ course }: { course: CourseDetails }) {
-  const { result, reload } = useCourseEnrollment(course.id);
+function CheckoutSession({ course }: { course: Product }) {
+  const { result, reload } = useCourseEnrollment(course.id,course.masterclass);
   const [coupon, setCoupon] = useState("");
   const [quote, setQuote] = useState<CouponQuote | null>(null);
   const [order, setOrder] = useState<Checkout | null>(null);
@@ -137,7 +141,7 @@ function CheckoutSession({ course }: { course: CourseDetails }) {
   }
 
   function accept(data: Checkout) {
-    if (data.courseId !== course.id || (existingOrderId && data.orderId !== existingOrderId)) {
+    if ((course.masterclass?data.masterclassId:data.courseId) !== course.id || (existingOrderId && data.orderId !== existingOrderId)) {
       throw new Error("The order does not match this course. Contact support.");
     }
     if (!mounted.current) return;
@@ -149,7 +153,7 @@ function CheckoutSession({ course }: { course: CourseDetails }) {
     if (!start("Checking coupon…")) return;
     try {
       const code = normalizeCoupon(coupon);
-      const data = await enrollmentApi.validateCoupon(course.id, code);
+      const data = await enrollmentApi.validateCoupon(course.id, code,course.masterclass);
       if (data.courseId !== course.id || data.couponCodeSnapshot !== code) throw new Error("Coupon response does not match this course.");
       if (mounted.current) { setCoupon(code); setQuote(data); setNotice("Coupon applied to the estimated total."); }
     } catch (reason) {
@@ -162,11 +166,11 @@ function CheckoutSession({ course }: { course: CourseDetails }) {
     if (!start(course.pricing.isFree ? "Enrolling…" : "Preparing order…")) return;
     try {
       if (course.pricing.isFree) {
-        const data = await enrollmentApi.enrollFree(course.id);
+        const data = await enrollmentApi.enrollFree(course.id,course.masterclass);
         if (mounted.current) setFreeEnrollment(data.enrollment);
       } else {
         if (coupon.trim() && !selectedCoupon) throw new Error("Apply or remove the coupon before continuing.");
-        const data = await enrollmentApi.createCheckout(course.id, selectedCoupon?.couponCodeSnapshot ?? undefined);
+        const data = await enrollmentApi.createCheckout(course.id, selectedCoupon?.couponCodeSnapshot ?? undefined,course.masterclass);
         accept(data);
       }
     } catch (reason) {
@@ -183,7 +187,7 @@ function CheckoutSession({ course }: { course: CourseDetails }) {
     try {
       const data = await enrollmentApi.reconcile(existingOrderId);
       accept(data);
-      if (mounted.current) queueBlogPurchase(course.slug, data);
+      if (mounted.current && !course.masterclass) queueBlogPurchase(course.slug, data);
       if (mounted.current && canOpenCheckout(data)) setNotice("No captured payment was found. You can continue with the existing order.");
     } catch (reason) { fail(reason); }
     finally { finish(); }
@@ -215,7 +219,7 @@ function CheckoutSession({ course }: { course: CourseDetails }) {
               }
               const verified = await enrollmentApi.verify(expected.orderId, response);
               accept(verified);
-              if (mounted.current) queueBlogPurchase(course.slug, verified);
+              if (mounted.current && !course.masterclass) queueBlogPurchase(course.slug, verified);
             } catch (reason) {
               fail(reason);
               if (mounted.current) setNotice("Payment may have completed. Check payment status before paying again.");

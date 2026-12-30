@@ -85,7 +85,8 @@ export interface GatewayCheckout {
 export interface Checkout extends PriceBreakdown, Balance {
   orderId: string;
   enrollmentId: string;
-  courseId: string;
+  courseId: string | null;
+  masterclassId?: string | null;
   status: CheckoutStatus;
   orderStatus: EnrollmentOrder["status"];
   paymentStatus: PaymentStatus;
