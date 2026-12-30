@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowLeft, CalendarDays, CheckCircle2, Clock, Globe2, UserRound, Video } from "lucide-react";
 import { bySlug } from "../catalog";
 import { durationLabel, formatSessionDateTime, MasterclassImage, SessionFacts } from "../session-ui";
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: Props) {
 
 const panel = "min-w-0 rounded-2xl border border-white/10 bg-[#10192f] p-5 sm:p-7";
 
-export default async function Page({ params }: Props) {
+async function MasterclassDetails({ params }: Props) {
   const item = await bySlug((await params).slug);
   const description = item.description || item.shortDescription;
   const duration = durationLabel(item.startsAt, item.endsAt);
@@ -46,6 +47,35 @@ export default async function Page({ params }: Props) {
           {description && <section className={panel}><h2 className="mb-4 text-xl font-bold tracking-tight sm:text-2xl">About this masterclass</h2><p className="whitespace-pre-line wrap-break-word text-sm leading-relaxed text-slate-300 sm:text-base">{description}</p></section>}
           {!!item.highlights?.length && <section className={panel}><h2 className="mb-5 text-xl font-bold tracking-tight sm:text-2xl">What you&apos;ll learn</h2><ul className="grid gap-3 sm:grid-cols-2">{item.highlights.map((highlight, index) => <li key={index} className="flex items-start gap-3 rounded-xl bg-[#080D1D]/70 p-4 text-sm leading-relaxed text-slate-300"><CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-cyan-300" /><span className="min-w-0 wrap-break-word">{highlight}</span></li>)}</ul></section>}
         </div>}
+      </div>
+    </div>
+  );
+}
+
+// A layout boundary may not participate in client navigation between its
+// child routes. Keep the request-time read inside a page-level boundary.
+export default function Page({ params }: Props) {
+  return (
+    <Suspense fallback={<MasterclassDetailsLoading />}>
+      <MasterclassDetails params={params} />
+    </Suspense>
+  );
+}
+
+function MasterclassDetailsLoading() {
+  return (
+    <div role="status" aria-busy="true" className="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12">
+      <p className="mb-6 text-sm text-slate-300">Loading masterclass…</p>
+      <div aria-hidden="true" className="animate-pulse space-y-6 motion-reduce:animate-none">
+        <div className="space-y-3">
+          <div className="h-5 w-40 rounded bg-white/10" />
+          <div className="h-10 w-3/4 max-w-2xl rounded bg-white/10" />
+          <div className="h-5 w-full max-w-xl rounded bg-white/10" />
+        </div>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] xl:gap-8">
+          <div className="aspect-video rounded-2xl border border-white/10 bg-[#10192f]" />
+          <div className="h-72 rounded-2xl border border-white/10 bg-[#10192f]" />
+        </div>
       </div>
     </div>
   );
