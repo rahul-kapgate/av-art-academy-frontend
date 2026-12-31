@@ -7,6 +7,7 @@ import { LoadingState, Message, primaryButton, secondaryButton } from "@/src/fea
 import { learningApi } from "../api/learningApi";
 import type { LearningResource } from "../types";
 import ResourceViewer, { downloadResource } from "./ResourceViewer";
+import { resourceCategoryOptions, filterResources } from "../resources/categories";
 
 const labels = { pdf: "PDF", image: "Image", link: "Link" };
 function sizeLabel(bytes: number | null) {
@@ -18,6 +19,7 @@ export default function ResourcesSection({ courseId }: { courseId: string }) {
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{ revision: number; resources?: LearningResource[]; error?: string } | null>(null);
   const [search, setSearch] = useState("");
+  const [categoryId, setCategoryId] = useState("all");
   const [type, setType] = useState<"all" | LearningResource["resourceType"]>("all");
 
   useEffect(() => {
@@ -30,10 +32,12 @@ export default function ResourcesSection({ courseId }: { courseId: string }) {
   }, [courseId, revision]);
 
   const current = result?.revision === revision ? result : null;
-  const visible = (current?.resources ?? []).filter(resource =>
-    (type === "all" || resource.resourceType === type) &&
-    `${resource.title} ${resource.description ?? ""}`.toLowerCase().includes(search.trim().toLowerCase()),
-  );
+  const resources = current?.resources ?? [];
+  const categories = resourceCategoryOptions(resources);
+  // If the server archives a selected category, fall back to all resources.
+  const activeCategory = categories.some(category => category.id === categoryId) ? categoryId : "all";
+  const visible = filterResources(resources, {categoryId:activeCategory,type,search});
+  const filtered = !!search.trim() || type !== "all" || activeCategory !== "all";
 
   return <section className="space-y-5">
     <div>
@@ -55,12 +59,25 @@ export default function ResourcesSection({ courseId }: { courseId: string }) {
           <option value="all">All types</option><option value="pdf">PDF</option><option value="image">Images</option><option value="link">Links</option>
         </select>
       </div>
+      {resources.length > 0 && <>
+        <div role="group" aria-label="Resource categories" className="flex flex-wrap gap-2">
+          {categories.map(category => <button key={category.id} type="button" aria-pressed={category.id === activeCategory}
+            onClick={() => setCategoryId(category.id)}
+            className={`inline-flex min-h-10 max-w-full items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-cyan-400 ${category.id === activeCategory ? "border-cyan-400/40 bg-cyan-400/10 text-cyan-200" : "border-white/10 bg-[#10192f] text-slate-300 hover:border-white/30"}`}>
+            <span className="min-w-0 break-words">{category.name}</span><span className="shrink-0 rounded-md bg-white/5 px-1.5 py-0.5 text-xs tabular-nums">{category.count}</span>
+          </button>)}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-400">
+          <span role="status">{visible.length} {visible.length === 1 ? "resource" : "resources"}</span>
+          {filtered && <button type="button" onClick={() => {setCategoryId("all");setSearch("");setType("all");}} className="font-medium text-cyan-300 hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-400">Clear filters</button>}
+        </div>
+      </>}
       {visible.length ? <div className="grid gap-3 xl:grid-cols-2">
         {visible.map(resource => <ResourceCard key={resource.id} resource={resource} courseId={courseId} />)}
       </div> : <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center">
         <FolderOpen className="mx-auto mb-3 size-10 text-cyan-300/70" aria-hidden="true" />
-        <p className="font-semibold">{search || type !== "all" ? "No matching resources" : "No resources available yet"}</p>
-        <p className="mt-1 text-sm text-slate-400">{search || type !== "all" ? "Try another search or file type." : "Study materials will appear here when published."}</p>
+        <p className="font-semibold">{filtered ? "No matching resources" : "No resources available yet"}</p>
+        <p className="mt-1 text-sm text-slate-400">{filtered ? "Try another category, file type or search." : "Study materials will appear here when published."}</p>
       </div>}
     </>}
   </section>;
@@ -126,6 +143,7 @@ function ResourceCard({ resource, courseId }: { resource: LearningResource; cour
       <div className="min-w-0 flex-1">
         <h3 className="break-words font-semibold leading-snug">{resource.title}</h3>
         <p className="mt-1 text-xs text-slate-400">{labels[resource.resourceType]}{resource.fileSize ? ` · ${sizeLabel(resource.fileSize)}` : ""}</p>
+        <p className="mt-2 inline-flex max-w-full break-words rounded-md bg-cyan-400/10 px-2 py-1 text-xs font-medium text-cyan-200">{resource.category?.name ?? "Uncategorized"}</p>
       </div>
     </div>
     {resource.description && <p className="whitespace-pre-line break-words text-sm leading-relaxed text-slate-300">{resource.description}</p>}
