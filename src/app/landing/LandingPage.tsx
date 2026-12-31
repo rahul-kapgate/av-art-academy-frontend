@@ -10,6 +10,7 @@ import CoursesSection from "./components/CoursesSection";
 import { getCourses } from "@/src/features/courses/api/getCourses";
 import FeaturedReviews from "@/src/features/reviews/components/FeaturedReviews";
 import FAQSection from "./components/FAQSection";
+import FloatingWhatsApp from "./components/FloatingWhatsApp";
 
 async function LandingCourses() {
   const courses = await getCourses();
@@ -38,6 +39,7 @@ export default function LandingPage() {
 
       <Footer />
       <BrandSignature />
+      <FloatingWhatsApp />
     </>
   );
 }
