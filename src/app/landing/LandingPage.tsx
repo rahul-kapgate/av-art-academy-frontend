@@ -8,7 +8,7 @@ import AppDownloadSection from "./components/AppDownloadSection";
 import BrandSignature from "./components/BrandSignature";
 import CoursesSection from "./components/CoursesSection";
 import { getCourses } from "@/src/features/courses/api/getCourses";
-import ReviewsSection from "./components/ReviewsSection";
+import FeaturedReviews from "@/src/features/reviews/components/FeaturedReviews";
 import FAQSection from "./components/FAQSection";
 
 async function LandingCourses() {
@@ -23,11 +23,15 @@ export default function LandingPage() {
 
       <main>
         <HeroSection />
+
         <Suspense fallback={<CatalogSkeleton kind="landing" />}>
           <LandingCourses />
         </Suspense>
+
         <Sessions compact />
-        <ReviewsSection />
+
+        <FeaturedReviews />
+
         <AppDownloadSection />
         <FAQSection />
       </main>

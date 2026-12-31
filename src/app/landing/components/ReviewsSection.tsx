@@ -1,7 +1,6 @@
 import CoursesCarousel from "@/src/features/courses/components/CoursesCarousel";
 
 import {
-  landingMockReviews,
   type LandingReview,
 } from "@/src/features/reviews/data/landingMockReviews";
 
@@ -193,8 +192,8 @@ function ReviewCard({ review }: { review: LandingReview }) {
 ========================================== */
 
 function ReviewsSection({
-  reviews = landingMockReviews,
-  isDemo = true,
+  reviews = [],
+  isDemo = false,
 }: ReviewsSectionProps) {
   return (
     <section

@@ -415,6 +415,7 @@ function CourseCard({ course, index = 0, thumbnailSrc }: CourseCardProps) {
         >
           {shortDescription}
         </p>
+        {!!course.reviewCount && typeof course.averageRating === "number" && <p className="mt-2 flex items-center gap-2 text-sm text-slate-300"><span className="text-amber-300">★ {course.averageRating.toFixed(1)}</span><span>({course.reviewCount} {course.reviewCount === 1 ? "review" : "reviews"})</span></p>}
 
         {/* =========================================
             COURSE INCLUDES - TWO COLUMNS
