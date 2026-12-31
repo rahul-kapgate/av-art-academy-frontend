@@ -9,18 +9,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type Params = Promise<{ slug: string; module?: string[] }>;
-async function Content({ params }: { params: Params }) {
-  const { slug, module: segments } = await params;
-  return <LearningDashboard slug={slug} moduleSlug={segments?.join("/")} />;
-}
-
-export default function CourseLearningPage({ params }: { params: Params }) {
+export default function CourseLearningPage() {
   return <>
     <Header />
     <main id="main-content" className="min-h-screen bg-[#080D1D] text-white">
       <Suspense fallback={<LearningPageSkeleton />}>
-        <Content params={params} />
+        <LearningDashboard />
       </Suspense>
     </main>
   </>;
