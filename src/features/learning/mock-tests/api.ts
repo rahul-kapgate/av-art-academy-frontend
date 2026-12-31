@@ -4,6 +4,8 @@ import { liveTestApi } from "../live-tests/api";
 export type Attempt = {
   id: string;
   courseId: string;
+  attemptType?: "free" | "course";
+  freeMockTestId?: string;
   liveTestId?: string;
   liveTestTitle?: string;
   resultAvailable?: boolean;
@@ -68,7 +70,7 @@ export type Availability = {
   activeAttempt: Attempt | null;
 };
 
-export type PracticeTestKind = "mock" | "pyq";
+export type PracticeTestKind = "mock" | "pyq" | "free";
 export type TestKind = PracticeTestKind | "live";
 export type PyqPaper = {
   id: string;
@@ -83,7 +85,7 @@ export type PyqPaper = {
 export type PyqAvailability = { papers: PyqPaper[]; activeAttempt: Attempt | null };
 
 export const testBase = (courseId: string, kind: PracticeTestKind) =>
-  `/me/courses/${encodeURIComponent(courseId)}/${kind === "pyq" ? "pyq-tests" : "mock-tests"}`;
+  kind === "free" ? "/me/free-mock-tests/" + encodeURIComponent(courseId) : `/me/courses/${encodeURIComponent(courseId)}/${kind === "pyq" ? "pyq-tests" : "mock-tests"}`;
 
 // Both exams use the same attempt protocol. Only paper selection/start differs.
 function createAttemptApi(kind: PracticeTestKind) {
@@ -114,10 +116,11 @@ function createAttemptApi(kind: PracticeTestKind) {
 
 const mockAttempts = createAttemptApi("mock");
 const pyqAttempts = createAttemptApi("pyq");
+const freeAttempts = createAttemptApi("free");
 export function getTestApi(kind: PracticeTestKind): typeof mockAttempts;
 export function getTestApi(kind: TestKind): typeof mockAttempts | typeof liveTestApi;
 export function getTestApi(kind: TestKind) {
-  return kind === "live" ? liveTestApi : kind === "pyq" ? pyqAttempts : mockAttempts;
+  return kind === "live" ? liveTestApi : kind === "pyq" ? pyqAttempts : kind === "free" ? freeAttempts : mockAttempts;
 }
 
 export const mockTestApi = {
@@ -137,5 +140,24 @@ export const pyqTestApi = {
   },
   start(courseId: string, paperId: string, signal?: AbortSignal) {
     return apiRequest<TestData & { created: boolean }>({ method: "POST", url: `${testBase(courseId, "pyq")}/attempts`, data: { paperId }, requiresAuth: true, signal });
+  },
+};
+
+
+export type FreeAvailability = Availability & { maxAttempts: number; usedAttempts: number; lastAttempt: Attempt | null };
+export type FreeMock = {
+  id: string; title: string; slug: string; description: string; questionsPerTest: number;
+  durationMinutes: number; maxAttempts: number; courseSlug: string | null; isPublished?: boolean;
+};
+export const freeMockApi = {
+  ...freeAttempts,
+  list(signedIn: boolean, signal?: AbortSignal) {
+    return apiRequest<{ tests: FreeMock[] }>({ method: "GET", url: signedIn ? "/me/free-mock-tests" : "/free-mock-tests", requiresAuth: signedIn, signal });
+  },
+  availability(testId: string, signal?: AbortSignal) {
+    return apiRequest<FreeAvailability>({ method: "GET", url: testBase(testId, "free"), requiresAuth: true, signal });
+  },
+  start(testId: string, signal?: AbortSignal) {
+    return apiRequest<TestData & { created: boolean }>({ method: "POST", url: testBase(testId, "free")+"/attempts", data: {}, requiresAuth: true, signal });
   },
 };
