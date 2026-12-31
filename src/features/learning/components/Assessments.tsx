@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { ArrowRight, CalendarDays, CheckCircle2, ChevronDown, ClipboardList, Clock3, FileText, Loader2, RefreshCw, Star, Target } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronDown, ClipboardList, Clock3, FileText, Loader2, RefreshCw, Star, Target } from "lucide-react";
 import { SkeletonBlock } from "@/src/components/ui/loading-skeletons";
 import { apiRequest, apiBlobRequest } from "@/src/lib/api/client";
 import { ApiError, getApiErrorMessage } from "@/src/lib/api/apiError";
@@ -30,6 +30,10 @@ export default function Assessments({ courseId }: { courseId: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [needsRefresh, setNeedsRefresh] = useState(false);
   const [filter, setFilter] = useState<AssignmentFilter>("all");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [openedIds, setOpenedIds] = useState<string[]>([]);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previousSelection = useRef<string | null>(null);
   const [now, setNow] = useState(0);
   const [target, setTarget] = useState<ViewerTarget | null>(null);
   const locked = useRef(false);
@@ -72,7 +76,6 @@ export default function Assessments({ courseId }: { courseId: string }) {
       }
       try { await reload(); }
       catch { setNeedsRefresh(true); throw new Error("Your change was saved, but the page could not refresh. Refresh before continuing."); }
-      setFilter("all");
       setNotice(message);
     });
   }
@@ -127,21 +130,39 @@ export default function Assessments({ courseId }: { courseId: string }) {
     return Promise.reject(new Error("File unavailable."));
   }, [target]);
 
+  const selected = tasks?.find(task => task.assignment === selectedId);
+  const visibleId = selected?.assignment ?? null;
+
+  // Keep an opened draft mounted when returning to the list, so its note and
+  // any failed uploads are not lost. Unopened assignments never mount details.
+  function openAssignment(id: string) {
+    setOpenedIds(ids => ids.includes(id) ? ids : [...ids, id]);
+    setSelectedId(id);
+  }
+
+  useEffect(() => {
+    if (previousSelection.current === visibleId) return;
+    previousSelection.current = visibleId;
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [visibleId]);
+
   const counts = Object.fromEntries(filters.map(item => [item.value,
     tasks?.filter(task => item.value === "all" || assessmentState(task, now).filter === item.value).length ?? 0]));
   return <section className="min-w-0 space-y-5 text-white">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-300"><ClipboardList className="size-6" aria-hidden="true"/></span>
-        <div><h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Assessments</h2><p className="mt-1 text-sm text-slate-400">Practice your art, submit artwork and review teacher feedback.</p></div>
+        <div><h2 ref={heading} tabIndex={-1} className="scroll-mt-32 text-2xl font-bold tracking-tight focus:outline-none sm:text-3xl">Assessments</h2><p className="mt-1 text-sm text-slate-400">Practice your art, submit artwork and review teacher feedback.</p></div>
       </div>
       <button type="button" disabled={busy !== null || !tasks && !error} onClick={refresh} className={`${secondaryButton} gap-2`}><RefreshCw className={`size-4 ${busy === "refresh" ? "motion-safe:animate-spin" : ""}`} aria-hidden="true"/> Refresh</button>
     </div>
-    {error && (!messageAssignment || filter !== "all") && <Message type="error">{error}</Message>}
+    {error && (!selected || messageAssignment !== visibleId) && <Message type="error">{error}</Message>}
     {needsRefresh && <Message>Refresh to confirm your saved progress before making further changes. <button className="font-bold text-cyan-300 underline disabled:opacity-50" disabled={busy !== null} onClick={refresh}>Refresh now</button></Message>}
-    {notice && (!messageAssignment || filter !== "all") && <Message type="success">{notice}</Message>}
+    {notice && (!selected || messageAssignment !== visibleId) && <Message type="success">{notice}</Message>}
     {!tasks && !error && <AssessmentSkeleton/>}
     {tasks && <>
+      <div className={selected ? "hidden" : "space-y-4"}>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter assessments">
         {filters.map(item => <button key={item.value} type="button" aria-pressed={filter === item.value} onClick={() => setFilter(item.value)}
           className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-cyan-400 ${filter === item.value ? "border-cyan-400/40 bg-cyan-400/10 text-cyan-200" : "border-white/10 bg-[#10192f] text-slate-300 hover:border-white/25"}`}>
@@ -149,12 +170,18 @@ export default function Assessments({ courseId }: { courseId: string }) {
         </button>)}
       </div>
       {counts[filter] === 0 && <div className="rounded-2xl border border-white/10 bg-[#10192f] p-8 text-center"><ClipboardList className="mx-auto mb-3 size-9 text-slate-500" aria-hidden="true"/><h3 className="font-semibold">{tasks.length ? "No assessments match this filter" : "No assessments yet"}</h3><p className="mt-2 text-sm text-slate-400">{tasks.length ? "Choose another status to see your assignments." : "New assignments will appear here when your teacher publishes them."}</p></div>}
-      {tasks.map(task => {
+      <div className="grid gap-3">
+        {tasks.filter(task => filter === "all" || assessmentState(task, now).filter === filter).map(task =>
+          <AssignmentRow key={task.assignment} task={task} now={now} disabled={!!busy} onOpen={() => openAssignment(task.assignment)}/>
+        )}
+      </div>
+      </div>
+      {selected && <button type="button" disabled={!!busy} onClick={() => setSelectedId(null)} className={`${secondaryButton} gap-2`}><ArrowLeft className="size-4" aria-hidden="true"/> All assessments</button>}
+      {tasks.filter(task => openedIds.includes(task.assignment)).map(task => {
         const state = assessmentState(task, now);
         const path = "/" + task.assignment;
-        // Keep hidden drafts mounted so changing a filter does not discard selected files or notes.
-        return <div key={task.assignment} className={filter !== "all" && filter !== state.filter ? "hidden" : ""}>
-          <AssessmentCard task={task} now={now} busy={busy} blocked={needsRefresh} base={base}
+        return <div key={task.assignment} className={visibleId !== task.assignment ? "hidden" : ""}>
+          <AssessmentDetail task={task} now={now} busy={busy} blocked={needsRefresh} base={base}
             onStart={() => { if (!task.minutes || confirm("Start this timed assessment now? The timer will keep running even if you leave the page.")) mutate(path + "/start", {}, "Attempt started."); }}
             onSubmit={note => { if (state.last) mutate(path + "/" + state.last.id + "/submit", { note }, "Artwork submitted for teacher review."); }}
             onUpload={state.last ? upload(task, state.last) : async () => {}} onView={setTarget}
@@ -173,18 +200,48 @@ function AssessmentSkeleton() {
       <div className="flex flex-wrap gap-2">{filters.map(item => <SkeletonBlock key={item.value} className="h-11 w-24 rounded-xl"/>)}</div>
       {[0, 1].map(i => <div key={i} className="space-y-4 rounded-2xl border border-white/10 bg-[#10192f] p-4 sm:p-6">
         <div className="flex justify-between gap-2"><SkeletonBlock className="h-4 w-24"/><SkeletonBlock className="h-6 w-24 rounded-full"/></div>
-        <SkeletonBlock className="h-7 w-3/4"/>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{[0, 1, 2].map(j => <SkeletonBlock key={j} className="h-16 rounded-xl"/>)}</div>
-        <SkeletonBlock className="h-10 w-full rounded-xl"/>
-        <SkeletonBlock className="h-4 w-1/4"/>
-        <SkeletonBlock className="h-3 w-full"/><SkeletonBlock className="h-3 w-4/5"/>
-        <SkeletonBlock className="h-12 w-full rounded-xl"/>
+        <SkeletonBlock className="h-6 w-2/3"/>
+        <div className="flex flex-wrap gap-3">{[0, 1, 2].map(j => <SkeletonBlock key={j} className="h-4 w-24"/>)}</div>
+        <div className="flex justify-between gap-3"><SkeletonBlock className="h-4 w-36"/><SkeletonBlock className="h-5 w-20"/></div>
       </div>)}
     </div>
   </div>;
 }
 
-function AssessmentCard({ task, now, busy, blocked, base, onStart, onSubmit, onUpload, onView, error, notice, onRefresh }: {
+function AssignmentRow({ task, now, disabled, onOpen }: { task: Assignment; now: number; disabled: boolean; onOpen: () => void }) {
+  const state = assessmentState(task, now);
+  const result = state.last?.result;
+  const action = state.draft ? "Continue" : state.filter === "evaluated" ? "View result" : state.filter === "review" ? "View submission" : "View assignment";
+  return <button type="button" disabled={disabled} onClick={onOpen}
+    className="group w-full min-w-0 rounded-2xl border border-white/10 bg-[#10192f] p-4 text-left transition duration-200 hover:border-cyan-400/40 hover:bg-[#142038] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400 disabled:cursor-wait disabled:opacity-70 sm:p-5">
+    <span className="flex items-start gap-3 sm:gap-4">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/15 bg-cyan-400/10 text-cyan-300 sm:size-12"><ClipboardList className="size-5" aria-hidden="true"/></span>
+      <span className="min-w-0 flex-1 space-y-3">
+        <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span className="min-w-0 break-words text-xs font-semibold text-cyan-300">{task.category}</span>
+          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${badgeColor[state.filter]}`}>{state.label}</span>
+        </span>
+        <span className="block break-words text-lg font-bold leading-snug text-white">{task.title}</span>
+        <span className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-300 sm:text-sm">
+          <span className="inline-flex items-center gap-1.5"><Target className="size-4 text-slate-400" aria-hidden="true"/>{task.marks} marks</span>
+          <span className="inline-flex items-center gap-1.5"><Clock3 className="size-4 text-slate-400" aria-hidden="true"/>{task.minutes ? task.minutes + " min" : "Untimed"}</span>
+          {task.due_at && <span className="inline-flex min-w-0 items-center gap-1.5"><CalendarDays className="size-4 shrink-0 text-slate-400" aria-hidden="true"/><span>{state.closed ? "Closed" : "Due"} {dateLabel(task.due_at)}</span></span>}
+        </span>
+        <span className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-3">
+          <span className="text-xs text-slate-400 sm:text-sm">
+            {result ? <span className="font-semibold text-emerald-300">Score: {result.score} / {task.marks}</span> :
+              state.draft && state.deadline !== null && now > 0 ? <span className="font-semibold tabular-nums text-amber-200">{remainingLabel(state.deadline, now)} remaining</span> :
+              state.last ? "Attempt " + state.last.attempt + (task.attempts === null ? "" : " of " + task.attempts) :
+              task.attempts === null ? "Unlimited attempts" : task.attempts + (task.attempts === 1 ? " attempt" : " attempts")}
+          </span>
+          <span className="inline-flex items-center gap-2 text-sm font-bold text-cyan-300">{action}<ArrowRight className="size-4 transition-transform motion-safe:group-hover:translate-x-1" aria-hidden="true"/></span>
+        </span>
+      </span>
+    </span>
+  </button>;
+}
+
+function AssessmentDetail({ task, now, busy, blocked, base, onStart, onSubmit, onUpload, onView, error, notice, onRefresh }: {
   task: Assignment; now: number; busy: string | null; blocked: boolean; base: string;
   onStart: () => void; onSubmit: (note: string) => void; onUpload: UploadBatch; onView: (target: ViewerTarget) => void;
   error: string; notice: string; onRefresh: () => void;
@@ -214,15 +271,15 @@ function AssessmentCard({ task, now, busy, blocked, base, onStart, onSubmit, onU
         <dl className="divide-y divide-white/5 border-t border-white/10 px-3">{task.criteria.map(k => <div key={k.id} className="flex items-center justify-between gap-3 py-3 text-sm"><dt className="min-w-0 break-words text-slate-300">{k.label}</dt><dd className="shrink-0 font-semibold text-white">{k.marks} marks</dd></div>)}</dl>
       </details>}
       {!!task.files.length && <div className="space-y-3"><h4 className="text-sm font-semibold">Reference material</h4><ArtworkGallery files={task.files} path={path} label="Reference" onView={onView}/></div>}
-      {error && <Message type="error">{error}{blocked && <button type="button" disabled={!!busy} onClick={onRefresh} className="ml-2 font-semibold underline disabled:opacity-50">Refresh</button>}</Message>}
-      {notice && <Message type="success">{notice}</Message>}
+      {!draft && error && <Message type="error">{error}{blocked && <button type="button" disabled={!!busy} onClick={onRefresh} className="ml-2 font-semibold underline disabled:opacity-50">Refresh</button>}</Message>}
+      {!draft && notice && <Message type="success">{notice}</Message>}
       {canStart && <div className="flex flex-col gap-3 rounded-xl border border-cyan-400/15 bg-cyan-400/5 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div><p className="font-semibold">{last?.status === "revision" ? "Revise your artwork" : last ? "Ready for another attempt?" : "Ready to begin?"}</p><p className="mt-1 text-xs leading-5 text-slate-400">{task.minutes ? "The timer begins when you start." : "Upload your artwork when it is ready."}</p></div>
         <button type="button" disabled={!!busy || blocked || !now} className={`${primaryButton} shrink-0 gap-2`} onClick={onStart}>{busy === actionPath + "/start" ? <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true"/> : <ArrowRight className="size-4" aria-hidden="true"/>}{last?.status === "revision" ? "Start revision" : last ? "Start next attempt" : "Start assessment"}</button>
       </div>}
       {draft && last && <>
         <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-semibold">Attempt {last.attempt}</h4>{last.deadline && state.deadline !== null && now > 0 && <span className="flex items-center gap-2 rounded-lg bg-amber-400/10 px-3 py-2 text-sm font-bold tabular-nums text-amber-200"><Clock3 className="size-4" aria-hidden="true"/> {remainingLabel(state.deadline, now)} remaining</span>}</div>
-        <DraftArtwork key={last.id} attempt={last} path={path} busy={!!busy} uploading={busy === actionPath + "/" + last.id + "/files"} blocked={blocked} onUpload={onUpload} onSubmit={onSubmit} onView={onView}/>
+        <DraftArtwork key={last.id} attempt={last} path={path} busy={!!busy} uploading={busy === actionPath + "/" + last.id + "/files"} blocked={blocked} onUpload={onUpload} onSubmit={onSubmit} onView={onView} error={error} notice={notice} onRefresh={onRefresh}/>
       </>}
       {last && !draft && <AttemptCard attempt={last} task={task} path={path} now={now} onView={onView}/>}
       {task.history.length > 1 && <details className="group rounded-xl border border-white/10"><summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 p-3 text-sm font-semibold text-slate-300 focus-visible:outline-2 focus-visible:outline-cyan-400 [&::-webkit-details-marker]:hidden">Previous attempts ({task.history.length - 1})<ChevronDown className="size-4 transition group-open:rotate-180" aria-hidden="true"/></summary><div className="space-y-3 border-t border-white/10 p-3">{task.history.slice(1).map(attempt => <AttemptCard key={attempt.id} attempt={attempt} task={task} path={path} now={now} onView={onView}/>)}</div></details>}

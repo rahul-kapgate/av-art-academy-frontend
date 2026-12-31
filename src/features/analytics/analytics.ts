@@ -19,7 +19,7 @@ export function analyticsEnabled(hostname: string, id = MEASUREMENT_ID) {
 export function publicPage(pathname: string): string | null {
   if (!pathname.startsWith("/")) return null;
   const path = pathname.replace(/\/+$/, "") || "/";
-  if (["/", "/courses", "/blog", "/about", "/contact", "/privacy-policy", "/terms", "/refund-policy"].includes(path)) {
+  if (["/", "/courses", "/free-mock-test", "/blog", "/about", "/contact", "/privacy-policy", "/terms", "/refund-policy"].includes(path)) {
     return path;
   }
   return /^\/courses\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path) ||
@@ -179,4 +179,10 @@ export function trackPublicPage(path: string) {
   if (path === "/blog") sendBlogEvent("blog_list_view", path, {});
   flushConversions(path);
   notifyTracking();
+}
+
+
+export function trackFreeMockClick() {
+  // Public CTA only; never send exam answers, scores, account IDs or private URLs.
+  if (allowAttribution()) sendBlogEvent("free_mock_cta_click", "/free-mock-test", {});
 }

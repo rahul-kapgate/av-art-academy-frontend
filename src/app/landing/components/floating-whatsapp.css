@@ -1,0 +1,155 @@
+/* Scoped to the landing page link; no JavaScript or layout animations needed. */
+.av-whatsapp-float {
+  position: fixed;
+  right: max(1rem, calc(env(safe-area-inset-right, 0px) + 0.75rem));
+  bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
+  z-index: 40; /* Below the navigation, consent banner and dialogs. */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: calc(100vw - 2rem);
+  border-radius: 999px;
+  color: #fff;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  animation: av-whatsapp-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.av-whatsapp-label {
+  display: none;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid rgb(37 211 102 / 0.22);
+  border-radius: 0.9rem;
+  background: #10192f;
+  box-shadow: 0 8px 26px rgb(0 0 0 / 0.24);
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+}
+
+.av-whatsapp-label-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.av-whatsapp-label-action {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #86efac;
+}
+
+.av-whatsapp-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 50%;
+  background: #128c4a;
+  color: #fff;
+  box-shadow: 0 5px 22px rgb(8 140 74 / 0.3), 0 8px 18px rgb(0 0 0 / 0.2);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+}
+
+/* A short, gentle attention cue, rather than constant bouncing or flashing. */
+.av-whatsapp-button::before {
+  position: absolute;
+  z-index: -1;
+  inset: -4px;
+  border: 2px solid rgb(37 211 102 / 0.7);
+  border-radius: inherit;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: av-whatsapp-pulse 1.9s ease-out 650ms 3;
+}
+
+.av-whatsapp-button svg {
+  display: block;
+  flex: none;
+}
+
+@media (hover: hover) {
+  .av-whatsapp-float:hover .av-whatsapp-button {
+    transform: translateY(-3px) scale(1.045);
+    background: #087b40;
+  }
+  .av-whatsapp-float:hover .av-whatsapp-label {
+    transform: translateX(-2px);
+    border-color: rgb(37 211 102 / 0.5);
+  }
+}
+
+.av-whatsapp-float:focus-visible {
+  outline: none;
+  animation: none;
+}
+.av-whatsapp-float:focus-visible .av-whatsapp-button {
+  outline: 3px solid #a7f3d0;
+  outline-offset: 4px;
+}
+.av-whatsapp-float:active .av-whatsapp-button {
+  transform: scale(0.96);
+}
+
+@media (min-width: 1024px) {
+  .av-whatsapp-float {
+    right: max(1.5rem, calc(env(safe-area-inset-right, 0px) + 1rem));
+    bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1rem));
+  }
+  .av-whatsapp-label {
+    display: inline-flex;
+  }
+  .av-whatsapp-button {
+    width: 4rem;
+    height: 4rem;
+  }
+  /* Keep the actual WhatsApp button visible, but remove the wider callout
+     while the centered analytics preference prompt is on screen. */
+  body:has(aside[aria-label="Analytics preferences"]) .av-whatsapp-label {
+    display: none;
+  }
+}
+
+/* On phones, the consent prompt occupies the bottom edge. Do not obscure
+   its controls or leave a focusable link underneath. Either choice restores
+   the WhatsApp button. */
+@media (max-width: 767px) {
+  body:has(aside[aria-label="Analytics preferences"]) .av-whatsapp-float {
+    display: none;
+  }
+}
+
+@keyframes av-whatsapp-enter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes av-whatsapp-pulse {
+  0% { opacity: 0; transform: scale(0.98); }
+  18% { opacity: 0.58; }
+  100% { opacity: 0; transform: scale(1.26); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .av-whatsapp-float,
+  .av-whatsapp-button::before {
+    animation: none;
+  }
+  .av-whatsapp-button,
+  .av-whatsapp-label {
+    transition: none;
+  }
+  .av-whatsapp-float:hover .av-whatsapp-button,
+  .av-whatsapp-float:hover .av-whatsapp-label,
+  .av-whatsapp-float:active .av-whatsapp-button {
+    transform: none;
+  }
+}

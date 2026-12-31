@@ -313,7 +313,7 @@ function HeroSection() {
 
             {/* Secondary CTA */}
             <Link
-              href="/login"
+              href="/free-mock-test"
               className="
                 inline-flex min-h-12
                 items-center justify-center

@@ -148,12 +148,22 @@ export default function TestScreen({ courseId, initial, onFinished, kind = "mock
 
   return <section className="space-y-4">
     <header className={`${panelClass} flex flex-wrap items-center justify-between gap-3`}>
-      <div><h2 className="text-xl font-bold">{kind === "live" ? data.attempt.liveTestTitle || "Live Test" : kind === "pyq" ? data.attempt.paperTitle || "PYQ Test" : "Mock Test"}</h2>{kind === "pyq" && <p className="mt-1 text-sm text-slate-400">{data.attempt.paperYear}{data.attempt.examDay != null ? ` · Day ${data.attempt.examDay}` : ""} · {data.attempt.totalMarks} marks</p>}<p className="mt-1 text-sm text-slate-400">{answered} of {data.questions.length} answered</p></div>
+      <div><h2 className="text-xl font-bold">{kind === "live" ? data.attempt.liveTestTitle || "Live Test" : kind === "pyq" ? data.attempt.paperTitle || "PYQ Test" : kind === "free" ? "Free Mock Test" : "Mock Test"}</h2>{kind === "pyq" && <p className="mt-1 text-sm text-slate-400">{data.attempt.paperYear}{data.attempt.examDay != null ? ` · Day ${data.attempt.examDay}` : ""} · {data.attempt.totalMarks} marks</p>}<p className="mt-1 text-sm text-slate-400">{answered} of {data.questions.length} answered</p></div>
       <div className={`flex items-center gap-2 rounded-xl border px-4 py-2 ${seconds <= 300 ? "border-red-400/30 bg-red-400/10 text-red-300" : "border-cyan-400/20 bg-cyan-400/10 text-cyan-300"}`}>
         <Clock className="size-5" aria-hidden="true" /><div><p className="text-xs">Time remaining</p><p role="timer" className="text-2xl font-bold tabular-nums">{formatTimer(seconds)}</p></div>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-cyan-400 transition-all" style={{ width: `${answered / data.questions.length * 100}%` }} /></div>
     </header>
+    {kind === "free" && (
+      <details className="rounded-xl border border-white/10 bg-[#10192f] px-4 py-2 text-sm text-slate-300">
+        <summary className="cursor-pointer rounded py-2 font-semibold text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400">How to use the mock test</summary>
+        <ul className="list-disc space-y-1 pb-3 pl-5 text-xs leading-relaxed sm:text-sm">
+          <li>Choose an answer to save it. Use Next, Previous or the question navigator to move around.</li>
+          <li>Mark a question for review if you want to return to it. You can change your answers until you finish.</li>
+          <li>Submit when you are done. Saved answers are finalized automatically when the timer runs out.</li>
+        </ul>
+      </details>
+    )}
     {(error || checkRequired || seconds === 0) && <div className="space-y-2">
       <Message type={error ? "error" : "info"}>{error || "Time is up. Checking your saved answers with the server…"}</Message>
       {(checkRequired || seconds === 0) && !busy && <button className={secondaryButton} onClick={checkServer}>Check test status</button>}

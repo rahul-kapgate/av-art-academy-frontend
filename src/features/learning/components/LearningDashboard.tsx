@@ -2,6 +2,7 @@
 
 import { LearningPageSkeleton } from "@/src/components/ui/loading-skeletons";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, BookOpen, CalendarDays, CalendarClock, ClipboardList, FileQuestion, FolderOpen, Menu, PlayCircle, X } from "lucide-react";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
@@ -10,6 +11,7 @@ import { formatDate, learningHref } from "@/src/features/enrollment/utils/checko
 import { LoadingState, Message, primaryButton, secondaryButton, StatusBadge } from "@/src/features/enrollment/components/EnrollmentUI";
 import { learningApi } from "../api/learningApi";
 import type { LearningCourse } from "../types";
+import { parseLearningPath, selectLearningModule } from "../route";
 import ResourcesSection from "./ResourcesSection";
 import MockTestsSection from "../mock-tests/MockTestsSection";
 import PyqTestsSection from "../pyq-tests/PyqTestsSection";
@@ -22,7 +24,9 @@ const icons = {
   "video-lessons": PlayCircle, "live-tests": CalendarClock,
 };
 
-export default function LearningDashboard({ slug, moduleSlug }: { slug: string; moduleSlug?: string }) {
+export default function LearningDashboard() {
+  const pathname = usePathname();
+  const route = parseLearningPath(pathname);
   const { user, isInitializing, openAuth } = useAuth();
   if (isInitializing) return <LearningPageSkeleton />;
   if (!user?.id) return <div className="mx-auto max-w-lg space-y-4 p-6">
@@ -30,7 +34,12 @@ export default function LearningDashboard({ slug, moduleSlug }: { slug: string; 
     <button className={primaryButton} onClick={() => openAuth("login")}>Sign in</button>
     <Link className="block text-sm text-cyan-300" href="/my-courses">Back to My Courses</Link>
   </div>;
-  return <EnrolledDashboard key={`${user.id}:${slug}:${moduleSlug ?? ""}`} slug={slug} moduleSlug={moduleSlug} />;
+  if (!route) return <div className="mx-auto max-w-lg space-y-4 p-6">
+    <Message type="error">Course page unavailable.</Message>
+    <Link className={secondaryButton} href="/my-courses">Back to My Courses</Link>
+  </div>;
+  const { slug, moduleSlug } = route;
+  return <EnrolledDashboard key={JSON.stringify([user.id, slug, moduleSlug ?? null])} slug={slug} moduleSlug={moduleSlug} />;
 }
 
 function EnrolledDashboard({ slug, moduleSlug }: { slug: string; moduleSlug?: string }) {
@@ -49,13 +58,22 @@ function EnrolledDashboard({ slug, moduleSlug }: { slug: string; moduleSlug?: st
 
   const current = loaded?.revision === revision ? loaded : null;
   const data = current?.data;
-  const selected = moduleSlug ? data?.modules.find(m => m.slug === moduleSlug) : data?.modules[0];
+  const selected = selectLearningModule(data?.modules ?? [], moduleSlug);
   const navigation = <nav aria-label="Course modules" className="space-y-2">
     {data?.modules.map(module => {
       const Icon = icons[module.slug as keyof typeof icons] || BookOpen;
       const active = module.slug === selected?.slug;
-      return <Link key={module.moduleId} href={`${learningHref(slug)}/${encodeURIComponent(module.slug)}`} prefetch={false}
-        onClick={() => dialog.current?.close()} aria-current={active ? "page" : undefined}
+      const href = `${learningHref(slug)}/${encodeURIComponent(module.slug)}`;
+      return <Link key={module.moduleId} href={href} prefetch={false}
+        onNavigate={event => {
+          // In-course tabs share one client workspace. Update history directly
+          // instead of requesting another possibly stale catch-all RSC payload.
+          // Next's native history integration updates usePathname, including
+          // browser Back/Forward. Modified clicks retain normal Link behavior.
+          event.preventDefault();
+          dialog.current?.close();
+          if (window.location.pathname !== href) window.history.pushState(null, "", href);
+        }} aria-current={active ? "page" : undefined}
         className={`flex min-h-12 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${active ? "bg-cyan-400/10 text-cyan-300" : "text-slate-300 hover:bg-white/5 hover:text-white"}`}>
         <Icon className="size-5 shrink-0" aria-hidden="true" /> {module.name}
       </Link>;

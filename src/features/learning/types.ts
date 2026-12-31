@@ -9,11 +9,18 @@ export interface LearningCourse {
   enrollment: { id: string; startsAt: string; expiresAt: string | null };
   modules: LearningModule[];
 }
+export interface LearningResourceCategory {
+  id: string;
+  name: string;
+  slug: string;
+  displayOrder: number;
+}
 export interface LearningResource {
   id: string;
   title: string;
   description: string | null;
   resourceType: "pdf" | "image" | "link";
+  category?: LearningResourceCategory | null;
   fileName: string | null;
   fileSize: number | null;
   mimeType: string | null;

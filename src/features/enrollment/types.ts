@@ -51,7 +51,7 @@ export interface Enrollment {
   startsAt: string | null;
   expiresAt: string | null;
   enrolledAt: string;
-  whatsappContact?: string | null; // Present on the private single-course response only.
+  whatsappContact?: string | null; // Private WhatsApp group invite, active single-course enrollment only.
   course: {
     id: string;
     title: string;
