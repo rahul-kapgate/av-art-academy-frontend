@@ -13,6 +13,8 @@ export interface Course {
   id: string;
   title: string;
   slug: string;
+  reviewCount?: number;
+  averageRating?: number;
   shortDescription: string;
   thumbnailUrl: string | null;
   estimatedDurationMinutes: number | null;
@@ -65,6 +67,8 @@ export interface CourseDetails {
   id: string;
   title: string;
   slug: string;
+  reviewCount?: number;
+  averageRating?: number;
 
   subtitle: string | null;
   shortDescription: string;

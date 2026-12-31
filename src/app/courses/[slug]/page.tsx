@@ -1,3 +1,4 @@
+import CourseReviews from "@/src/features/reviews/components/CourseReviews";
 import { absoluteUrl, coursePath, DEFAULT_IMAGE, SITE_URL } from "@/src/lib/seo/config";
 import { JsonLd, breadcrumbs } from "@/src/lib/seo/structured-data";
 import type { Metadata } from "next";
@@ -564,6 +565,7 @@ export default async function CourseDetailsPage({ params }: CoursePageProps) {
               title="Course highlights"
               items={course.courseHighlights}
             />
+            <CourseReviews key={course.id} courseId={course.id} />
 
           </div>
         </div>
